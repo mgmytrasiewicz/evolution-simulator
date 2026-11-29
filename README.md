@@ -57,7 +57,8 @@ simulation/
 organisms/
   organism.py               # Individual organism data
   population.py             # Initial population and IDs
-  genome.py, genetics.py, behavior.py  # Future mechanics
+  behavior.py              # Persistent random movement
+  genome.py, genetics.py   # Future mechanics
 environment/               # Food data and environment initialization
 visualization/             # Pygame renderer; future dashboard
 analytics/                 # Future statistics
@@ -78,7 +79,7 @@ for _ in range(1000):
 print(sim.step_count)  # 1000
 ```
 
-Run `python -m pytest -q` from the project root. Expected baseline: 59 passing tests. Tests cover initialization, boundaries, unique IDs, seeded reproducibility and fixed-step scheduling. There is no command-line headless mode yet.
+Run `python -m pytest -q` from the project root. Phase 2 Task 2.1 verified baseline: 81 passing tests. Tests cover initialization, boundaries, unique IDs, seeded reproducibility and fixed-step scheduling. There is no command-line headless mode yet.
 
 ## Technology and roadmap
 
@@ -93,3 +94,7 @@ Python, Pygame, pytest and Git are the foundation. NumPy and Matplotlib are plan
 7. Complete application — persistence, analytics, optimization and testing.
 
 Do not interpret Phase 1 as a completed evolutionary MVP.
+
+## Phase 2 — Task 2.1
+
+Persistent random movement uses 40 units/s and a maximum random turning rate of 2 radians/s. Boundaries clamp organism centers and reflect headings. The fixed-step clock remains at 30 updates/s; the application calls `clock.tick()` once per frame. Food and population size remain unchanged. Graphical verification on Windows is pending.

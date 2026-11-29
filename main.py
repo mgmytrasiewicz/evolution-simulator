@@ -52,9 +52,6 @@ def main() -> None:
                 simulation.population.organisms
             )
 
-            #Limint the frame rate to the target FPS
-            clock.tick(DEFAULT_SETTINGS.target_fps)
-
     finally:
         #Quit Pygame and clean up resources
         pygame.quit()

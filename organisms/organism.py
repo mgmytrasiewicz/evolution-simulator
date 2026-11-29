@@ -11,3 +11,5 @@ class Organism:
     organism_id: int
     position: tuple[float, float]
     radius: float
+    speed: float = 40.0
+    heading: float = 0.0
