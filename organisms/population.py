@@ -1,6 +1,7 @@
 
 """Manage the initial organism population."""
 
+import math
 from organisms.organism import Organism
 from simulation.settings import Settings
 from simulation.world import World
@@ -29,5 +30,7 @@ class Population:
                     organism_id,
                     world.random_position(),
                     radius,
+                    speed=settings.movement_speed,
+                    heading=world.rng.uniform(0.0, math.tau),
                 )
             )

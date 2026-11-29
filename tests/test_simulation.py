@@ -55,7 +55,13 @@ def test_update_preserves_initial_entities():
     before = Simulation()
     sim.advance(1000)
     assert sim.environment.food == before.environment.food
-    assert sim.population.organisms == before.population.organisms
+    assert len(sim.population.organisms) == len(before.population.organisms)
+    assert [(o.organism_id, o.radius, o.speed) for o in sim.population.organisms] == [
+        (o.organism_id, o.radius, o.speed) for o in before.population.organisms
+    ]
+    assert any(a.position != b.position for a, b in zip(
+        sim.population.organisms, before.population.organisms
+    ))
 
 
 @pytest.mark.parametrize("frames", [10, 30, 60, 120])
@@ -65,6 +71,9 @@ def test_frame_partition_independence(frames):
         sim.advance((i + 1) * 1000 // frames - i * 1000 // frames)
     assert sim.step_count == 30
     assert sim.elapsed_time == pytest.approx(1)
+    reference = Simulation()
+    reference.advance(1000)
+    assert sim.population.organisms == reference.population.organisms
 
 
 def test_fractional_step_is_retained():

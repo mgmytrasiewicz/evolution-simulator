@@ -2,6 +2,7 @@
 """Central configuration for the EvoWorld simulation."""
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,10 @@ class Settings:
     organism_radius: int = 6
     organism_color: tuple[int, int, int] = (96, 165, 250)
 
+    # Organism behavior settings
+    movement_speed: float = 40.0
+    turn_rate: float = 2.0
+
     # Food settings
     food_energy: float = 25.0
     food_radius: int = 3
@@ -37,6 +42,14 @@ class Settings:
 
     # Reproducibility
     random_seed: int = 42
+
+    def __post_init__(self) -> None:
+        """Validate movement parameters."""
+        for name in ("movement_speed", "turn_rate"):
+            value = getattr(self, name)
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or value < 0):
+                raise ValueError(f"{name} must be finite and nonnegative.")
 
 
 # Shared default configuration

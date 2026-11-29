@@ -7,6 +7,7 @@ from environment.environment import Environment
 from organisms.population import Population
 from simulation.settings import DEFAULT_SETTINGS, Settings
 from simulation.world import World
+from organisms.behavior import move_randomly
 
 
 class Simulation:
@@ -36,7 +37,16 @@ class Simulation:
         return self.step_count * self.timestep
 
     def update(self) -> None:
-        """Advance one step; biological mechanics arrive in Phase 2."""
+        """Advance organism movement by one fixed simulation step."""
+        for organism in self.population.organisms:
+            move_randomly(
+                organism,
+                self.world,
+                self.rng,
+                self.settings.turn_rate,
+                self.timestep,
+            )
+
         self.step_count += 1
 
     def advance(self, elapsed_ms: int) -> int:
