@@ -65,3 +65,35 @@ def find_nearest_food(
             nearest_distance_squared = distance_squared
 
     return nearest_food
+
+def move_towards_food(
+    organism: Organism,
+    food: Food,
+    world: World,
+    delta_time: float,
+) -> None:
+    """Move directly towards food without passing its position."""
+    if delta_time == 0 or organism.speed == 0:
+        return
+
+    x, y = organism.position
+    food_x, food_y = food.position
+    dx = food_x - x
+    dy = food_y - y
+    distance = math.hypot(dx, dy)
+
+    if distance == 0:
+        return
+
+    organism.heading = math.atan2(dy, dx) % math.tau
+    movement_distance = min(organism.speed * delta_time, distance)
+
+    if movement_distance == distance:
+        new_position = food.position
+    else:
+        new_position = (
+            x + (dx / distance) * movement_distance,
+            y + (dy / distance) * movement_distance,
+        )
+
+    organism.position = world.clamp_position(new_position)
