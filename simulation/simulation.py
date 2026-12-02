@@ -4,10 +4,14 @@
 import random
 
 from environment.environment import Environment
+from organisms.behavior import (
+    find_nearest_food,
+    move_randomly,
+    move_towards_food,
+)
 from organisms.population import Population
 from simulation.settings import DEFAULT_SETTINGS, Settings
 from simulation.world import World
-from organisms.behavior import move_randomly
 
 
 class Simulation:
@@ -39,13 +43,20 @@ class Simulation:
     def update(self) -> None:
         """Advance organism movement by one fixed simulation step."""
         for organism in self.population.organisms:
-            move_randomly(
-                organism,
-                self.world,
-                self.rng,
-                self.settings.turn_rate,
-                self.timestep,
-            )
+            target = find_nearest_food(organism, self.environment.food)
+
+            if target is None:
+                move_randomly(
+                    organism,
+                    self.world,
+                    self.rng,
+                    self.settings.turn_rate,
+                    self.timestep,
+                )
+            else:
+                move_towards_food(
+                    organism, target, self.world, self.timestep
+                )
 
         self.step_count += 1
 
