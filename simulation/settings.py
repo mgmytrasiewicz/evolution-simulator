@@ -34,6 +34,7 @@ class Settings:
     # Organism behavior settings
     movement_speed: float = 40.0
     turn_rate: float = 2.0
+    vision_range: float = 100.0
 
     # Food settings
     food_energy: float = 25.0
@@ -44,12 +45,19 @@ class Settings:
     random_seed: int = 42
 
     def __post_init__(self) -> None:
-        """Validate movement parameters."""
-        for name in ("movement_speed", "turn_rate"):
+        """Validate organism behavior parameters."""
+        for name in ("movement_speed", "turn_rate", "vision_range"):
             value = getattr(self, name)
-            if (isinstance(value, bool) or not isinstance(value, (int, float))
-                    or not math.isfinite(value) or value < 0):
-                raise ValueError(f"{name} must be finite and nonnegative.")
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"{name} must be finite and nonnegative."
+                )
 
 
 # Shared default configuration

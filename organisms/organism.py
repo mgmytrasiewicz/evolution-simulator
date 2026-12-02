@@ -13,3 +13,4 @@ class Organism:
     radius: float
     speed: float = 40.0
     heading: float = 0.0
+    vision_range: float = 100.0
