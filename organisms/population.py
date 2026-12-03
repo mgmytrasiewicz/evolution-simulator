@@ -31,6 +31,7 @@ class Population:
                     world.random_position(),
                     radius,
                     speed=settings.movement_speed,
+                    vision_range=settings.vision_range,
                     heading=world.rng.uniform(0.0, math.tau),
                 )
             )
