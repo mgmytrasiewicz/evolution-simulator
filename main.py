@@ -1,8 +1,6 @@
 
 """EvoWorld application entry point."""
 
-import random
-
 import pygame
 
 from simulation.simulation import Simulation
@@ -39,6 +37,9 @@ def main() -> None:
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         running = False
+
+                    elif event.key == pygame.K_v:
+                        renderer.toggle_debug()
 
             if not running:
                 break
