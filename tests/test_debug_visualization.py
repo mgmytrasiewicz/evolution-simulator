@@ -63,3 +63,29 @@ def test_render_does_not_change_simulation(scene):
         assert sim.environment.food == reference.environment.food
         assert sim.rng.getstate() == reference.rng.getstate()
         assert sim.step_count == reference.step_count
+
+
+def test_render_uses_entity_radii(scene):
+    sim, renderer = scene
+
+    organism = sim.population.organisms[0]
+    organism.radius = 12
+
+    sim.environment.food[:] = [
+        Food(0, (250, 200), 10, radius=8)
+    ]
+
+    renderer.render(
+        sim.environment.food,
+        sim.population.organisms,
+    )
+
+    assert (
+        renderer.screen.get_at((209, 200))[:3]
+        == sim.settings.organism_color
+    )
+
+    assert (
+        renderer.screen.get_at((256, 200))[:3]
+        == sim.settings.food_color
+    )

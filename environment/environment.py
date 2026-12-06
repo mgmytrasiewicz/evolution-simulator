@@ -26,5 +26,6 @@ class Environment:
                     food_id,
                     world.random_position(),
                     settings.food_energy,
+                    radius=settings.food_radius,
                 )
             )

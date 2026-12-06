@@ -10,3 +10,4 @@ class Food:
     food_id: int
     position: tuple[float, float]
     energy: float
+    radius: float = 3.0

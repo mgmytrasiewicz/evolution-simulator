@@ -45,7 +45,14 @@ class Settings:
     random_seed: int = 42
 
     def __post_init__(self) -> None:
-        """Validate organism behavior parameters."""
+        """Validate physical radii and organism behavior parameters."""
+
+        for name in ("organism_radius", "food_radius"):
+            value = getattr(self, name)
+
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer.")
+
         for name in ("movement_speed", "turn_rate", "vision_range"):
             value = getattr(self, name)
 
@@ -58,7 +65,6 @@ class Settings:
                 raise ValueError(
                     f"{name} must be finite and nonnegative."
                 )
-
 
 # Shared default configuration
 DEFAULT_SETTINGS = Settings()
