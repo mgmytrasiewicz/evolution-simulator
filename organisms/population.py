@@ -2,6 +2,7 @@
 """Manage the initial organism population."""
 
 import math
+
 from organisms.organism import Organism
 from simulation.settings import Settings
 from simulation.world import World
@@ -10,9 +11,15 @@ from simulation.world import World
 class Population:
     """Own the collection of organisms."""
 
-    def __init__(self, world: World, settings: Settings) -> None:
+    def __init__(
+        self,
+        world: World,
+        settings: Settings,
+    ) -> None:
         if settings.initial_population < 0:
-            raise ValueError("Initial population cannot be negative.")
+            raise ValueError(
+                "Initial population cannot be negative."
+            )
 
         radius = settings.organism_radius
 
@@ -24,7 +31,9 @@ class Population:
         self.world = world
         self.organisms: list[Organism] = []
 
-        for organism_id in range(settings.initial_population):
+        for organism_id in range(
+            settings.initial_population
+        ):
             self.organisms.append(
                 Organism(
                     organism_id,
@@ -32,6 +41,10 @@ class Population:
                     radius,
                     speed=settings.movement_speed,
                     vision_range=settings.vision_range,
-                    heading=world.rng.uniform(0.0, math.tau),
+                    heading=world.rng.uniform(
+                        0.0,
+                        math.tau,
+                    ),
+                    energy=settings.initial_organism_energy,
                 )
             )

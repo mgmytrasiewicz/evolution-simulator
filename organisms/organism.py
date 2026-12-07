@@ -2,6 +2,7 @@
 """Represent individual organisms in the simulation."""
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass
@@ -14,3 +15,40 @@ class Organism:
     speed: float = 40.0
     heading: float = 0.0
     vision_range: float = 100.0
+    energy: float = 100.0
+
+    def __post_init__(self) -> None:
+        """Validate the initial energy reserve."""
+        self._validate_energy(self.energy)
+
+    @staticmethod
+    def _validate_energy(value: float) -> None:
+        """Reject invalid energy quantities."""
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or value < 0
+        ):
+            raise ValueError(
+                "Energy must be finite and nonnegative."
+            )
+
+        try:
+            finite = math.isfinite(value)
+        except OverflowError:
+            finite = False
+
+        if not finite:
+            raise ValueError(
+                "Energy must be finite and nonnegative."
+            )
+
+    def gain_energy(self, amount: float) -> None:
+        """Increase stored energy without exceeding numeric limits."""
+        self._validate_energy(amount)
+        self._validate_energy(self.energy)
+
+        updated_energy = self.energy + amount
+
+        self._validate_energy(updated_energy)
+        self.energy = updated_energy

@@ -41,6 +41,9 @@ class Settings:
     food_radius: int = 3
     food_color: tuple[int, int, int] = (80, 200, 120)
 
+    # Initial energy reserve
+    initial_organism_energy: float = 100.0
+
     # Reproducibility
     random_seed: int = 42
 
@@ -53,13 +56,26 @@ class Settings:
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 raise ValueError(f"{name} must be a positive integer.")
 
-        for name in ("movement_speed", "turn_rate", "vision_range"):
+        for name in (
+            "movement_speed",
+            "turn_rate",
+            "vision_range",
+            "initial_organism_energy",
+        ):
             value = getattr(self, name)
+
+            try:
+                finite = (
+                    isinstance(value, (int, float))
+                    and math.isfinite(value)
+                )
+            except OverflowError:
+                finite = False
 
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or not math.isfinite(value)
+                or not finite
                 or value < 0
             ):
                 raise ValueError(
