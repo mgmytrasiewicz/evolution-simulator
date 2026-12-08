@@ -50,15 +50,14 @@ def test_exploration_fallback(positions):
     assert sim.rng.getstate() == reference.rng.getstate()
 
 
-def test_arrival_preserves_food():
+def test_arrival_consumes_food():
     sim = make_simulation()
     food = Food(0, (105, 100), 10)
     sim.environment.food.append(food)
-    for _ in range(5):
-        sim.update()
+    sim.update()
     assert sim.population.organisms[0].position == food.position
-    assert sim.environment.food == [food]
-    assert sim.environment.food[0] is food
+    assert sim.population.organisms[0].energy == 110
+    assert not sim.environment.food
 
 
 def test_target_is_recalculated():

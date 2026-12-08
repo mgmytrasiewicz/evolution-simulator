@@ -49,7 +49,7 @@ class Renderer:
                 self.screen,
                 self.settings.food_color,
                 (int(x), int(y)),
-                self.settings.food_radius,
+                max(1, round(item.radius)),
             )
 
         for organism in organisms:
@@ -59,7 +59,7 @@ class Renderer:
                 self.screen,
                 self.settings.organism_color,
                 (int(x), int(y)),
-                self.settings.organism_radius,
+                max(1, round(organism.radius)),
             )
 
         # Display debug status in the top-left corner

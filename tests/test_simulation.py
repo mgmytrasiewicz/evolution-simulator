@@ -50,11 +50,16 @@ def test_seed_reproducibility():
     assert first.population.organisms == second.population.organisms
 
 
-def test_update_preserves_initial_entities():
+def test_update_preserves_organisms_and_energy():
     sim = Simulation()
     before = Simulation()
     sim.advance(1000)
-    assert sim.environment.food == before.environment.food
+    assert all(f in before.environment.food for f in sim.environment.food)
+    assert sum(o.energy for o in sim.population.organisms) + sum(
+        f.energy for f in sim.environment.food
+    ) == pytest.approx(sum(o.energy for o in before.population.organisms) + sum(
+        f.energy for f in before.environment.food
+    ))
     assert len(sim.population.organisms) == len(before.population.organisms)
     assert [(o.organism_id, o.radius, o.speed) for o in sim.population.organisms] == [
         (o.organism_id, o.radius, o.speed) for o in before.population.organisms
@@ -74,6 +79,8 @@ def test_frame_partition_independence(frames):
     reference = Simulation()
     reference.advance(1000)
     assert sim.population.organisms == reference.population.organisms
+    assert sim.environment.food == reference.environment.food
+    assert sim.rng.getstate() == reference.rng.getstate()
 
 
 def test_fractional_step_is_retained():
