@@ -3,6 +3,8 @@
 import math
 
 from environment.food import Food
+from organisms.organism import Organism
+from simulation.geometry import circles_touch
 from simulation.settings import Settings
 from simulation.world import World
 
@@ -29,3 +31,25 @@ class Environment:
                     radius=settings.food_radius,
                 )
             )
+
+    def consume_food(self, organism: Organism, food: Food) -> bool:
+        """Transfer an available, touching food item to one organism.
+
+        Return False for unavailable food or absent contact. If energy
+        validation fails, propagate the exception without removing food.
+        """
+        for index, item in enumerate(self.food):
+            if item is food:
+                if not circles_touch(
+                    organism.position,
+                    organism.radius,
+                    item.position,
+                    item.radius,
+                ):
+                    return False
+
+                organism.gain_energy(item.energy)
+                del self.food[index]
+                return True
+
+        return False
