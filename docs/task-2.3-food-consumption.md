@@ -46,7 +46,7 @@ No metabolism, aging, death, reproduction or regeneration. Resource competition 
 - [x] Integration locally accepted.
 - [x] Reconstructed headless regression and extended verification passed.
 - [x] Local regression and extended verification rerun; benchmark recorded.
-- [ ] Documentation reviewed and committed.
-- [ ] Pull request reviewed and squash merged; local main synchronized and tested.
+- [x] Documentation reviewed and committed.
+- [xgi] Pull request reviewed and squash merged; local main synchronized and tested.
 
 Historical Task 2.2 documentation is preserved. No new dependencies or phase tag planned.
