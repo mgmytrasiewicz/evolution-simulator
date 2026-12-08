@@ -58,15 +58,27 @@ class Simulation:
                     organism, target, self.world, self.timestep
                 )
 
+        self.environment.resolve_food_consumption(
+            self.population.organisms
+        )
+      
         self.step_count += 1
 
     def advance(self, elapsed_ms: int) -> int:
         """Run all fixed steps due for the supplied elapsed milliseconds."""
         if type(elapsed_ms) is not int or elapsed_ms < 0:
-            raise ValueError("Elapsed milliseconds must be a nonnegative integer.")
+            raise ValueError(
+                "Elapsed milliseconds must be a nonnegative integer."
+            )
 
-        self._pending_units += elapsed_ms * self.settings.updates_per_second
-        steps, self._pending_units = divmod(self._pending_units, 1000)
+        self._pending_units += (
+            elapsed_ms * self.settings.updates_per_second
+        )
+
+        steps, self._pending_units = divmod(
+            self._pending_units,
+            1000,
+        )
 
         for _ in range(steps):
             self.update()

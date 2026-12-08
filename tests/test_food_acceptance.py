@@ -30,13 +30,11 @@ def test_explore_pursue_arrive_and_resume():
     sim.environment.food.append(food)
     sim.update()
     assert math.dist(organism.position, food.position) == pytest.approx(5)
+    assert not sim.environment.food
+    assert organism.energy == 125
+    previous = organism.position
     sim.update()
-    assert organism.position == food.position
-    sim.update()
-    assert organism.position == food.position
-    sim.environment.food.clear()
-    sim.update()
-    assert math.dist(organism.position, food.position) == pytest.approx(10)
+    assert math.dist(organism.position, previous) == pytest.approx(10)
 
 
 def test_boundary_target_and_tie():
@@ -81,5 +79,12 @@ def test_extended_run(seed):
     assert first.step_count == second.step_count == 1800
     assert first.population.organisms == second.population.organisms
     assert first.rng.getstate() == second.rng.getstate()
-    assert first.environment.food == second.environment.food == original_food
+    assert first.environment.food == second.environment.food
+    assert len(first.environment.food) < len(original_food)
+    assert all(f in original_food for f in first.environment.food)
+    assert sum(o.energy for o in first.population.organisms) + sum(
+        f.energy for f in first.environment.food
+    ) == pytest.approx(20 * settings.initial_organism_energy + sum(
+        f.energy for f in original_food
+    ))
     assert [o.organism_id for o in first.population.organisms] == ids
