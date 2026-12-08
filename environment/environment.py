@@ -53,3 +53,67 @@ class Environment:
                 return True
 
         return False
+
+
+    def resolve_food_consumption(
+        self,
+        organisms: list[Organism],
+    ) -> int:
+        """Allocate touching food by distance, breaking near ties randomly.
+
+        IDs must be unique within each collection. Positions remain fixed
+        during this single-threaded operation. Return the number consumed.
+        """
+        ordered = sorted(
+            organisms,
+            key=lambda organism: organism.organism_id,
+        )
+        consumed = 0
+
+        for food in sorted(
+            self.food,
+            key=lambda item: item.food_id,
+        ):
+            candidates = []
+
+            for organism in ordered:
+                if circles_touch(
+                    organism.position,
+                    organism.radius,
+                    food.position,
+                    food.radius,
+                ):
+                    distance = math.dist(
+                        organism.position,
+                        food.position,
+                    )
+                    candidates.append((distance, organism))
+
+            if not candidates:
+                continue
+
+            minimum = min(
+                distance for distance, _ in candidates
+            )
+
+            closest = [
+                organism
+                for distance, organism in candidates
+                if math.isclose(
+                    distance,
+                    minimum,
+                    rel_tol=0.0,
+                    abs_tol=1e-9,
+                )
+            ]
+
+            winner = (
+                closest[0]
+                if len(closest) == 1
+                else self.world.rng.choice(closest)
+            )
+
+            if self.consume_food(winner, food):
+                consumed += 1
+
+        return consumed
