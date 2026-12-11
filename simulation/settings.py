@@ -47,8 +47,12 @@ class Settings:
     # Reproducibility
     random_seed: int = 42
 
+    # Energy expenditure (EU/s and EU/world unit, respectively)
+    basal_metabolic_rate: float = 0.5
+    movement_energy_cost: float = 0.02
+
     def __post_init__(self) -> None:
-        """Validate physical radii and organism behavior parameters."""
+        """Validate physical radii, behavior, and energy parameters."""
 
         for name in ("organism_radius", "food_radius"):
             value = getattr(self, name)
@@ -61,6 +65,8 @@ class Settings:
             "turn_rate",
             "vision_range",
             "initial_organism_energy",
+            "basal_metabolic_rate",
+            "movement_energy_cost",
         ):
             value = getattr(self, name)
 
