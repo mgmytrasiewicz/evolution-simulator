@@ -52,3 +52,12 @@ class Organism:
 
         self._validate_energy(updated_energy)
         self.energy = updated_energy
+
+    def spend_energy(self, amount: float) -> float:
+        """Deduct up to the available energy and return the expenditure."""
+        self._validate_energy(amount)
+        self._validate_energy(self.energy)
+
+        spent = min(self.energy, amount)
+        self.energy -= spent
+        return spent
