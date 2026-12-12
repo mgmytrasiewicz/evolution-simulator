@@ -61,3 +61,23 @@ class Organism:
         spent = min(self.energy, amount)
         self.energy -= spent
         return spent
+
+    def apply_basal_metabolism(self, rate: float, dt: float) -> float:
+        """Spend maintenance energy for dt seconds at rate EU/s."""
+        for name, value in (("rate", rate), ("dt", dt)):
+            try:
+                self._validate_energy(value)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{name} must be finite and nonnegative."
+                ) from exc
+
+        self._validate_energy(self.energy)
+        requested = float(rate) * float(dt)
+
+        if math.isinf(requested):
+            # The mathematical cost exceeds any valid energy reserve.
+            requested = self.energy
+
+        return self.spend_energy(requested)
+
