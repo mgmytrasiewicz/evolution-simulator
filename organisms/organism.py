@@ -81,3 +81,19 @@ class Organism:
 
         return self.spend_energy(requested)
 
+    def apply_movement_expenditure(self, cost: float, distance: float) -> float:
+        """Spend energy for actual distance travelled at cost EU/unit."""
+        for name, value in (("cost", cost), ("distance", distance)):
+            try:
+                self._validate_energy(value)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{name} must be finite and nonnegative."
+                ) from exc
+
+        self._validate_energy(self.energy)
+        requested = float(cost) * float(distance)
+        if math.isinf(requested):
+            requested = self.energy
+        return self.spend_energy(requested)
+
