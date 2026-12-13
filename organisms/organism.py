@@ -97,3 +97,31 @@ class Organism:
             requested = self.energy
         return self.spend_energy(requested)
 
+    def affordable_movement_distance(
+        self, basal_rate: float, movement_cost: float, dt: float
+    ) -> float:
+        """Return the movement limit after reserving basal energy, without spending."""
+        for name, value in (
+            ("basal_rate", basal_rate),
+            ("movement_cost", movement_cost),
+            ("dt", dt),
+        ):
+            try:
+                self._validate_energy(value)
+            except ValueError as exc:
+                raise ValueError(
+                    f"{name} must be finite and nonnegative."
+                ) from exc
+
+        self._validate_energy(self.energy)
+
+        if movement_cost == 0:
+            return math.inf
+
+        reserved = min(
+            self.energy, float(basal_rate) * float(dt)
+        )
+        budget = self.energy - reserved
+
+        return float(budget) / float(movement_cost)
+
