@@ -69,7 +69,7 @@ def test_overflow_preserves_energy():
 
 
 def test_update_without_food_does_not_change_energy():
-    simulation = Simulation(replace(DEFAULT_SETTINGS, initial_food_count=0))
+    simulation = Simulation(replace(DEFAULT_SETTINGS, initial_food_count=0, basal_metabolic_rate=0, movement_energy_cost=0))
     before = [o.energy for o in simulation.population.organisms]
     simulation.update()
     assert [o.energy for o in simulation.population.organisms] == before
