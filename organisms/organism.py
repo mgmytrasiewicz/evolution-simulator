@@ -50,17 +50,43 @@ class Organism:
 
         updated_energy = self.energy + amount
 
+        if not math.isclose(
+            updated_energy - self.energy,
+            amount,
+            rel_tol=1e-9,
+            abs_tol=0.0,
+        ):
+                
+            raise ValueError(
+                "Food energy transfer cannot be represented accurately."
+            )
+
         self._validate_energy(updated_energy)
         self.energy = updated_energy
 
     def spend_energy(self, amount: float) -> float:
-        """Deduct up to the available energy and return the expenditure."""
+        """Deduct up to the requested energy and return the actual debit."""
         self._validate_energy(amount)
         self._validate_energy(self.energy)
 
-        spent = min(self.energy, amount)
-        self.energy -= spent
-        return spent
+        before = self.energy
+        self.energy = self.energy_after_spending(before, amount)
+
+        return before - self.energy
+
+    @staticmethod
+    def energy_after_spending(
+        before: float,
+        amount: float,
+    ) -> float:
+        """Preview a debit for already validated nonnegative quantities."""
+        requested = min(before, amount)
+        remaining = before - requested
+
+        if before - remaining > requested:
+            remaining = math.nextafter(remaining, math.inf)
+
+        return remaining
 
     def apply_basal_metabolism(self, rate: float, dt: float) -> float:
         """Spend maintenance energy for dt seconds at rate EU/s."""
