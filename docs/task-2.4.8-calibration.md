@@ -2,12 +2,9 @@
 
 ## Status and scope
 
-Candidate implementation for local acceptance; not yet committed or closed.
-Source reconstructed from the Task 2.3 archive (reported commit `8f898bc`)
-and the seven successive Task 2.4 implementation archives through the reported
-commit `2ac562a`. The user must apply the package to
-`feature/energy-expenditure` at that commit, verify it, and commit locally.
-There is no live Git checkout in this review environment.
+Accepted on `feature/energy-expenditure` at reported commit `6c23a15`.
+Task 2.4.8 local verification passed; release integration remains pending.
+The original experiments used reconstructed source through `2ac562a`.
 
 The provisional defaults remain **0.5 EU/s basal expenditure** and
 **0.02 EU/world unit movement expenditure**. No aging, death, reproduction,
@@ -141,7 +138,7 @@ and machine load explain why results vary; neither is a guaranteed local speed.
 
 All runs ended with one food item remaining. The zero-cost 300-update
 state/RNG trace matched Task 2.3 exactly. These results meet the target in this
-environment; the local Windows benchmark must still be run. Raw benchmark and
+environment; the local Windows benchmark subsequently passed (see below). Raw benchmark and
 calibration output is included in `docs/task-2.4.8-calibration-results.txt`.
 
 ## Verification and local acceptance
@@ -156,7 +153,7 @@ calibration output is included in `docs/task-2.4.8-calibration-results.txt`.
 - Dummy-driver application startup, V, Escape and shutdown: passed.
 - A nonblocking pytest deprecation warning came from an environment-installed
   anyio plugin, not EvoWorld.
-- Actual Windows Pygame window and local Git commit: pending user verification.
+- Actual Windows Pygame window and local Git commit: reported passed.
 
 From the activated project virtual environment in PowerShell, after extracting
 the package at the root of `feature/energy-expenditure`:
@@ -191,4 +188,12 @@ reserve changes can lose tiny debits (including after a large food gain),
 and exceptions are not transactional across the entire step. The new
 prefilter preserves valid finite-coordinate contact arithmetic; it does not
 replace the full predicate. No further performance abstractions are needed
-for this task. Real-world GUI checks remain the user's responsibility.
+for this task. Windows GUI verification was reported passed; future releases require their own checks.
+
+## Accepted Windows verification
+
+User-reported benchmark: baseline 577.74 updates/s, default energy 567.24
+(98.18%), zero costs 610.45 (105.66%). Both exceed the 95% preferred target.
+Focused and regression tests, both extended suites, both calibration groups
+and GUI verification were reported passing. Exact local test counts were not
+reported. Accepted commit: `6c23a15`; working tree reported clean.

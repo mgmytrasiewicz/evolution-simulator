@@ -4,13 +4,13 @@ A modular 2D artificial-life and evolution simulator built with Python.
 
 ## Project overview
 
-EvoWorld aims to demonstrate evolution emerging from inherited variation, mutation, resource competition and differential reproduction. The planned initial reproduction model is asexual. Phase 1 established the technical foundation. Phase 2 now supports exploration, food pursuit and automatic food consumption; organisms acquire energy but do not yet spend it, age or reproduce.
+EvoWorld aims to demonstrate evolution emerging from inherited variation, mutation, resource competition and differential reproduction. The planned initial reproduction model is asexual. Phase 1 established the technical foundation. Phase 2 now supports exploration, food pursuit and automatic food consumption; organisms acquire and spend energy, with energy-dependent movement. Aging, death and reproduction are not yet implemented.
 
 ## Development status
 
-**Phase 2 — Survival:** Tasks 2.1 and 2.2 complete and merged. Task 2.3 (food consumption) implemented and locally verified through integration (223 passing tests); comprehensive verification and merge are pending.
+**Phase 2 — Survival:** Tasks 2.1–2.3 merged; Task 2.4 implementation accepted on the feature branch at `6c23a15`, with release integration pending. The next planned survival mechanic is aging and death, subject to design review.
 
-See the [Phase 1 report](docs/phase1-completion-report.md), [Task 2.2 report](docs/task-2.2-food-detection.md) and [Task 2.3 report](docs/task-2.3-food-consumption.md). Next planned mechanic: energy expenditure and metabolism, after Task 2.3 closure.
+See the [Phase 1 report](docs/phase1-completion-report.md), [Task 2.2 report](docs/task-2.2-food-detection.md), [Task 2.3 report](docs/task-2.3-food-consumption.md), [energy model and release report](docs/task-2.4-energy.md), and [calibration report](docs/task-2.4.8-calibration.md).
 
 ## Getting started (Windows / VS Code)
 
@@ -45,10 +45,12 @@ Defaults are defined in `simulation/settings.py`:
 | Random turn rate | 2.0 radians/s |
 | Vision range | 100.0 units |
 | Food radius | 3 |
-| Food energy value | 25.0 |
-| Initial organism energy | 100.0 |
+| Food energy value | 25.0 EU |
+| Initial organism energy | 100.0 EU |
+| `basal_metabolic_rate` | 0.5 EU/s |
+| `movement_energy_cost` | 0.02 EU/world unit |
 
-Food transfers its full stored energy to the winning organism. There is no energy cap or expenditure yet.
+Food transfers its full stored energy to the winning organism. There is no energy cap. Basal and movement expenditure reduce reserves; depleted organisms remain alive and can consume reachable food.
 
 ## Architecture
 
@@ -56,11 +58,11 @@ Food transfers its full stored energy to the winning organism. There is no energ
 main.py                     # Application loop and event handling
 simulation/
   settings.py               # Immutable configuration
-  simulation.py             # Controller, clock and fixed-step scheduling
+  simulation.py             # Controller, fixed-step scheduling and energy ledger
   world.py                  # Coordinates, boundaries and random positions
   geometry.py               # Physical contact calculations
 organisms/
-  organism.py               # Individual organism data
+  organism.py               # Individual organism data and safe energy operations
   population.py             # Initial population and IDs
   behavior.py              # Exploration, food detection and pursuit
   genome.py, genetics.py   # Future mechanics
@@ -84,7 +86,7 @@ for _ in range(1000):
 print(sim.step_count)  # 1000
 ```
 
-Run `python -m pytest -q` from the project root. Task 2.3 integration local acceptance baseline: 223 passing tests (including four Pygame tests). Tests cover initialization, boundaries, unique IDs, seeded reproducibility, fixed-step scheduling, perception, pursuit, debug independence and extended stability. There is no command-line headless mode yet.
+Run `python -m pytest -q` from the project root. Task 2.4 expected regression baseline: 511 tests (including four Pygame tests); local acceptance reported passing. Tests cover initialization, boundaries, unique IDs, seeded reproducibility, fixed-step scheduling, perception, pursuit, debug independence and extended stability. There is no command-line headless mode yet.
 
 ## Technology and roadmap
 
@@ -112,6 +114,10 @@ Local headless benchmark: median 0.7257 seconds for 300 default updates (413.40 
 
 ## Phase 2 — Task 2.3
 
-Each fixed update moves all organisms before resolving contact and competition. Contact includes touching circle boundaries. Food is processed by ascending ID; the closest eligible center wins, with seeded random selection among distances within 1e-9 world units of the minimum. Each food is single-use; an organism may consume multiple foods in one step. The environment transfers energy and removes food. The default modeled energy total is 15,000 units and remains constant during valid ordinary runs, within floating-point precision.
+Each fixed update moves all organisms before resolving contact and competition. Contact includes touching circle boundaries. Food is processed by ascending ID; the closest eligible center wins, with seeded random selection among distances within 1e-9 world units of the minimum. Each food is single-use; an organism may consume multiple foods in one step. The environment transfers energy and removes food. The default initial modeled energy total is 15,000 EU. In Task 2.3 (and Task 2.4 with both costs disabled), it remains constant within floating-point precision.
 
 Run `python -m scripts.verify_food_consumption` from the repository root for extended headless checks and a timing baseline. The benchmark includes resource depletion and is not a worst-case or graphical FPS measurement. See the Task 2.3 report for limitations and release checks.
+
+## Phase 2 — Task 2.4
+
+Each fixed step reserves basal energy, limits movement to the affordable distance, resolves food contact after all organisms move, then settles basal and movement costs. Food is an internal transfer; expenditure is a tracked sink. Set both costs to zero for legacy behavior. See the [energy model](docs/task-2.4-energy.md) for equations, accounting interfaces, limitations and verification commands. [ADR-ENERGY-001](docs/decisions/ADR-ENERGY-001.md) records deferred Phase 3 sensory expenditure.
