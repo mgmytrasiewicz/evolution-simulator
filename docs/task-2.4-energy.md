@@ -3,7 +3,7 @@
 ## Release status
 
 Implementation accepted at reported feature HEAD `6c23a15`; main baseline
-`8f898bc`. Documentation and merge verification pending. No new mechanics
+`8f898bc`. Documentation and merge verification completed. No new mechanics
 or parameter changes are included in this documentation release.
 
 ## Model and units

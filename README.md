@@ -8,7 +8,7 @@ EvoWorld aims to demonstrate evolution emerging from inherited variation, mutati
 
 ## Development status
 
-**Phase 2 — Survival:** Tasks 2.1–2.3 merged; Task 2.4 implementation accepted on the feature branch at `6c23a15`, with release integration pending. The next planned survival mechanic is aging and death, subject to design review.
+**Phase 2 — Survival:** Tasks 2.1–2.3 merged; Task 2.4 implementation accepted on the feature branch at `6c23a15`, with release integration completed. The next planned survival mechanic is aging and death, subject to design review.
 
 See the [Phase 1 report](docs/phase1-completion-report.md), [Task 2.2 report](docs/task-2.2-food-detection.md), [Task 2.3 report](docs/task-2.3-food-consumption.md), [energy model and release report](docs/task-2.4-energy.md), and [calibration report](docs/task-2.4.8-calibration.md).
 
