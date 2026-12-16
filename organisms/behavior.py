@@ -9,14 +9,30 @@ from organisms.organism import Organism
 from simulation.world import World
 
 
+def _validate_distance_limit(limit: float) -> None:
+    """Accept nonnegative distances, including infinity for no limit."""
+    if isinstance(limit, bool) or not isinstance(limit, (int, float)):
+        raise ValueError("max_distance must be nonnegative.")
+
+    try:
+        valid = not math.isnan(limit) and limit >= 0
+    except OverflowError:
+        valid = False
+
+    if not valid:
+        raise ValueError("max_distance must be nonnegative.")
+
 def move_randomly(
     organism: Organism,
     world: World,
     rng: random.Random,
     turn_rate: float,
     delta_time: float,
+    max_distance: float = math.inf,
 ) -> None:
     """Apply persistent movement, then clamp and reflect at boundaries."""
+    _validate_distance_limit(max_distance)
+    
     if delta_time == 0:
         return
 
@@ -26,8 +42,16 @@ def move_randomly(
 
     x, y = organism.position
 
-    dx = organism.speed * math.cos(heading) * delta_time
-    dy = organism.speed * math.sin(heading) * delta_time
+    if max_distance == 0:
+        organism.heading = heading
+        return
+
+    if organism.speed * delta_time > max_distance:
+        dx = max_distance * math.cos(heading)
+        dy = max_distance * math.sin(heading)
+    else:
+        dx = organism.speed * math.cos(heading) * delta_time
+        dy = organism.speed * math.sin(heading) * delta_time
 
     x += dx
     y += dy
@@ -71,9 +95,17 @@ def move_towards_food(
     food: Food,
     world: World,
     delta_time: float,
+    *,
+    max_distance: float = math.inf,
 ) -> None:
     """Move directly towards food without passing its position."""
-    if delta_time == 0 or organism.speed == 0:
+    _validate_distance_limit(max_distance)
+
+    if (
+        delta_time == 0
+        or organism.speed == 0
+        or max_distance == 0
+    ):
         return
 
     x, y = organism.position
@@ -86,7 +118,12 @@ def move_towards_food(
         return
 
     organism.heading = math.atan2(dy, dx) % math.tau
-    movement_distance = min(organism.speed * delta_time, distance)
+
+    movement_distance = min(
+        organism.speed * delta_time,
+        distance,
+        max_distance,
+    )
 
     if movement_distance == distance:
         new_position = food.position

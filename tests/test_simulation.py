@@ -51,8 +51,9 @@ def test_seed_reproducibility():
 
 
 def test_update_preserves_organisms_and_energy():
-    sim = Simulation()
-    before = Simulation()
+    settings = replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0)
+    sim = Simulation(settings)
+    before = Simulation(settings)
     sim.advance(1000)
     assert all(f in before.environment.food for f in sim.environment.food)
     assert sum(o.energy for o in sim.population.organisms) + sum(

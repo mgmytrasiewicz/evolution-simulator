@@ -1,6 +1,7 @@
 
 """Coordinate the EvoWorld ecosystem independently of rendering."""
 
+import math
 import random
 
 from environment.environment import Environment
@@ -27,6 +28,11 @@ class Simulation:
         self.world = World(settings.world_width, settings.world_height, self.rng)
         self.environment = Environment(self.world, settings)
         self.population = Population(self.world, settings)
+        self.last_basal_expenditure = 0.0
+        self.last_movement_expenditure = 0.0
+        self.cumulative_basal_expenditure = 0.0
+        self.cumulative_movement_expenditure = 0.0
+        self.last_energy_balance_residual = 0.0
         self.step_count = 0
         self._pending_units = 0
 
@@ -40,28 +46,86 @@ class Simulation:
         """Return simulated time in seconds."""
         return self.step_count * self.timestep
 
+    @property
+    def total_stored_energy(self) -> float:
+        """Return the finite inventory of food and organism energy in EU."""
+        values = [o.energy for o in self.population.organisms]
+        values.extend(f.energy for f in self.environment.food)
+        try:
+            for value in values:
+                if (isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value) or value < 0):
+                    raise ValueError("Stored energy must be finite and nonnegative.")
+            return math.fsum(values)
+        except OverflowError as exc:
+            raise ValueError("Total stored energy exceeds numeric limits.") from exc
+
     def update(self) -> None:
-        """Advance organism movement by one fixed simulation step."""
+        """Advance movement, food acquisition and expenditure by one step."""
+        dt = self.timestep
+        # Settings are immutable and validated at construction. The inventory
+        # validates reserves before the loop; food transfers validate any gains.
+        basal_requested = float(self.settings.basal_metabolic_rate) * dt
+        cost = float(self.settings.movement_energy_cost)
+        before = self.total_stored_energy
+        # Reject unrepresentable accounting totals before mutating state.
+        try:
+            math.fsum((before, self.cumulative_basal_expenditure,
+                       self.cumulative_movement_expenditure))
+        except OverflowError as exc:
+            raise ValueError("Energy accounting exceeds numeric limits.") from exc
+        movements = []
         for organism in self.population.organisms:
             target = find_nearest_food(organism, self.environment.food)
-
+            start = organism.position
+            start_heading = organism.heading
+            budget = organism.energy - min(organism.energy, basal_requested)
+            limit = float(budget) / cost if cost > 0 else math.inf
             if target is None:
                 move_randomly(
-                    organism,
-                    self.world,
-                    self.rng,
-                    self.settings.turn_rate,
-                    self.timestep,
+                    organism, self.world, self.rng,
+                    self.settings.turn_rate, dt, max_distance=limit,
                 )
             else:
                 move_towards_food(
-                    organism, target, self.world, self.timestep
+                    organism, target, self.world, dt, max_distance=limit,
                 )
+            distance = math.dist(start, organism.position) if cost > 0 else 0.0
+            requested = cost * distance
+            # Compare in energy units, not an absolute distance tolerance.
+            if cost > 0:
+                after_basal = organism.energy_after_spending(
+                    organism.energy, basal_requested
+                )
+                payable = after_basal - organism.energy_after_spending(
+                    after_basal, requested
+                ) if math.isfinite(requested) else 0.0
+                if (not math.isfinite(distance) or not math.isfinite(requested)
+                        or (distance > 0 and (budget == 0 or requested == 0 or payable == 0))
+                        or not math.isclose(payable, requested, rel_tol=1e-9,
+                                            abs_tol=1e-12)
+                        or (requested > budget and not math.isclose(
+                            requested, budget, rel_tol=1e-9, abs_tol=0.0))):
+                    organism.position = start
+                    organism.heading = start_heading
+                    requested = 0.0
+            movements.append((organism, requested))
 
-        self.environment.resolve_food_consumption(
-            self.population.organisms
-        )
-      
+        self.environment.resolve_food_consumption(self.population.organisms)
+        basal_spent = []
+        movement_spent = []
+        for organism, requested in movements:
+            basal_spent.append(organism._spend_validated_energy(basal_requested))
+            movement_spent.append(organism._spend_validated_energy(requested))
+        self.last_basal_expenditure = math.fsum(basal_spent)
+        self.last_movement_expenditure = math.fsum(movement_spent)
+        self.cumulative_basal_expenditure += self.last_basal_expenditure
+        self.cumulative_movement_expenditure += self.last_movement_expenditure
+        self.last_energy_balance_residual = math.fsum((
+            self.total_stored_energy, -before,
+            self.last_basal_expenditure, self.last_movement_expenditure,
+        ))
         self.step_count += 1
 
     def advance(self, elapsed_ms: int) -> int:

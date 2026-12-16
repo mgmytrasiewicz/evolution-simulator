@@ -1,0 +1,103 @@
+CONTROLLED DEPLETION
+PASS speed=0 Hz=15 basal=0.5 cost=0.02 theory=200.000000s measured=200.000000s max energy error=4.83e-12 EU
+PASS speed=40 Hz=15 basal=0.5 cost=0.02 theory=76.923077s measured=76.933333s max energy error=5.98e-12 EU
+PASS speed=0 Hz=30 basal=0.5 cost=0.02 theory=200.000000s measured=200.000000s max energy error=5.26e-12 EU
+PASS speed=40 Hz=30 basal=0.5 cost=0.02 theory=76.923077s measured=76.933333s max energy error=1.21e-11 EU
+PASS speed=0 Hz=60 basal=0.5 cost=0.02 theory=200.000000s measured=200.000000s max energy error=3.62e-11 EU
+PASS speed=40 Hz=60 basal=0.5 cost=0.02 theory=76.923077s measured=76.933333s max energy error=4.76e-11 EU
+
+POPULATION EXPERIMENTS
+PASS seed=42 food=0 basal=0.5 cost=0.02 max residual=1.56e-10 EU
+PASS seed=123 food=0 basal=0.5 cost=0.02 max residual=1.6e-10 EU
+PASS seed=999 food=0 basal=0.5 cost=0.02 max residual=1.56e-10 EU
+SUMMARY food=0 basal=0.5 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 22.0248 | 22.0244 | 22.0033 | 22.0627 | 0.0000 | 0.0000 | 3000.0000 | 4797.5171
+    120 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 100.0000 | 0.0000 | 3847.9815 | 6152.0185
+    180 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 100.0000 | 0.0000 | 3847.9815 | 6152.0185
+PASS seed=42 food=100 basal=0.5 cost=0.02 max residual=2.44e-10 EU
+PASS seed=123 food=100 basal=0.5 cost=0.02 max residual=2.69e-10 EU
+PASS seed=999 food=100 basal=0.5 cost=0.02 max residual=4.78e-10 EU
+SUMMARY food=100 basal=0.5 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 47.0231 | 47.0191 | 22.0046 | 147.0205 | 0.0000 | 0.0000 | 3000.0000 | 4797.6921
+    120 | 2.6547 | 0.0000 | 0.0000 | 69.0354 | 90.0000 | 0.0000 | 4707.5434 | 7526.9883
+    180 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 100.0000 | 0.0000 | 4809.7100 | 7690.2900
+PASS seed=42 food=200 basal=0.5 cost=0.02 max residual=1.16e-09 EU
+PASS seed=123 food=200 basal=0.5 cost=0.02 max residual=5.66e-10 EU
+PASS seed=999 food=200 basal=0.5 cost=0.02 max residual=1.03e-09 EU
+SUMMARY food=200 basal=0.5 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 72.0234 | 72.0138 | 22.0053 | 222.0298 | 0.0000 | 0.0000 | 3000.0000 | 4797.6642
+    120 | 15.3465 | 0.0000 | 0.0000 | 144.0585 | 68.0000 | 0.0000 | 5180.9482 | 8284.4043
+    180 | 1.5534 | 0.0000 | 0.0000 | 66.0965 | 95.0000 | 0.0000 | 5711.7340 | 9132.9337
+PASS seed=42 food=400 basal=0.5 cost=0.02 max residual=5.89e-10 EU
+PASS seed=123 food=400 basal=0.5 cost=0.02 max residual=6.4e-10 EU
+PASS seed=999 food=400 basal=0.5 cost=0.02 max residual=8.69e-10 EU
+SUMMARY food=400 basal=0.5 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 122.0239 | 122.0168 | 22.0079 | 347.0284 | 0.0000 | 0.0000 | 3000.0000 | 4797.6138
+    120 | 51.9400 | 44.0309 | 0.0000 | 269.0469 | 32.0000 | 0.0000 | 5696.5279 | 9109.4679
+    180 | 14.7513 | 0.0000 | 0.0000 | 191.0739 | 72.0000 | 0.0000 | 7127.5078 | 11397.3604
+PASS seed=42 food=200 basal=0.25 cost=0.02 max residual=6e-10 EU
+PASS seed=123 food=200 basal=0.25 cost=0.02 max residual=4.46e-10 EU
+PASS seed=999 food=200 basal=0.25 cost=0.02 max residual=4.06e-10 EU
+SUMMARY food=200 basal=0.25 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 87.0234 | 87.0138 | 37.0053 | 237.0298 | 0.0000 | 0.0000 | 1500.0000 | 4797.6642
+    120 | 29.7827 | 24.0327 | 0.0000 | 174.0585 | 46.0000 | 0.0000 | 2863.5402 | 9158.1937
+    180 | 6.3251 | 0.0000 | 0.0000 | 111.0965 | 79.0000 | 0.0000 | 3422.3870 | 10945.0984
+PASS seed=42 food=200 basal=1 cost=0.02 max residual=5.48e-10 EU
+PASS seed=123 food=200 basal=1 cost=0.02 max residual=3.86e-10 EU
+PASS seed=999 food=200 basal=1 cost=0.02 max residual=2.86e-10 EU
+SUMMARY food=200 basal=1 cost=0.02
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 43.6983 | 42.0138 | 0.0000 | 192.0298 | 21.0000 | 0.0000 | 5907.0110 | 4723.1564
+    120 | 2.7245 | 0.0000 | 0.0000 | 84.0585 | 91.0000 | 0.0000 | 8184.4918 | 6543.0597
+    180 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 100.0000 | 0.0000 | 8335.8159 | 6664.0363
+PASS seed=42 food=200 basal=0.5 cost=0.01 max residual=1.33e-09 EU
+PASS seed=123 food=200 basal=0.5 cost=0.01 max residual=6.22e-10 EU
+PASS seed=999 food=200 basal=0.5 cost=0.01 max residual=7.73e-10 EU
+SUMMARY food=200 basal=0.5 cost=0.01
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 96.0117 | 96.0069 | 46.0026 | 246.0149 | 0.0000 | 0.0000 | 3000.0000 | 2398.8321
+    120 | 43.6985 | 42.0164 | 0.0000 | 192.0293 | 21.0000 | 0.0000 | 5906.9834 | 4723.1707
+    180 | 13.4220 | 0.0000 | 0.0000 | 138.0482 | 68.0000 | 0.0000 | 7589.6209 | 6068.1840
+PASS seed=42 food=200 basal=0.5 cost=0.04 max residual=5.22e-10 EU
+PASS seed=123 food=200 basal=0.5 cost=0.04 max residual=5e-10 EU
+PASS seed=999 food=200 basal=0.5 cost=0.04 max residual=4.35e-10 EU
+SUMMARY food=200 basal=0.5 cost=0.04
+seconds | mean | median | min | max | depleted | food left | basal EU | movement EU (median across 3 seeds)
+     60 | 29.7833 | 24.0277 | 0.0000 | 174.0597 | 46.0000 | 0.0000 | 2863.6789 | 9157.9907
+    120 | 0.7122 | 0.0000 | 0.0000 | 48.1170 | 98.0000 | 0.0000 | 3556.3862 | 11372.3597
+    180 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 100.0000 | 0.0000 | 3573.4004 | 11426.5996
+
+All 6 controlled and 24 population experiments passed.
+
+MATCHED BENCHMARK
+Python 3.12.16, Linux-6.18.64-x86_64-with-glibc2.41
+5 fresh runs of 300 updates per mode.
+baseline seconds: 0.323277, 0.281403, 0.300268, 0.284343, 0.281291
+  median: 1055.07 updates/s; remaining food: [1, 1, 1, 1, 1]
+default  seconds: 0.300665, 0.282870, 0.305324, 0.293418, 0.288947
+  median: 1022.43 updates/s; remaining food: [1, 1, 1, 1, 1]
+disabled seconds: 0.276193, 0.254010, 0.255498, 0.281491, 0.271888
+  median: 1103.39 updates/s; remaining food: [1, 1, 1, 1, 1]
+default: 96.91% of baseline (TARGET)
+disabled: 104.58% of baseline (TARGET)
+PASS exact zero-cost state/RNG trajectory (300 steps).
+PASS 90% throughput minimum in both modes.
+
+SECOND MATCHED BENCHMARK (delivered worker, -B)
+Python 3.12.16, Linux-6.18.64-x86_64-with-glibc2.41
+5 fresh runs of 300 updates per mode.
+baseline seconds: 0.281928, 0.276851, 0.289744, 0.292783, 0.311177
+  median: 1035.40 updates/s; remaining food: [1, 1, 1, 1, 1]
+default  seconds: 0.298311, 0.272406, 0.287325, 0.289474, 0.275110
+  median: 1044.11 updates/s; remaining food: [1, 1, 1, 1, 1]
+disabled seconds: 0.244307, 0.242226, 0.239693, 0.258219, 0.239707
+  median: 1238.51 updates/s; remaining food: [1, 1, 1, 1, 1]
+default: 100.84% of baseline (TARGET)
+disabled: 119.62% of baseline (TARGET)
+PASS exact zero-cost state/RNG trajectory (300 steps).
+PASS 90% throughput minimum in both modes.
