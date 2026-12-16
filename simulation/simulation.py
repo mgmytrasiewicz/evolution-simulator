@@ -51,10 +51,12 @@ class Simulation:
         """Return the finite inventory of food and organism energy in EU."""
         values = [o.energy for o in self.population.organisms]
         values.extend(f.energy for f in self.environment.food)
-        for value in values:
-            if not math.isfinite(value) or value < 0:
-                raise ValueError("Stored energy must be finite and nonnegative.")
         try:
+            for value in values:
+                if (isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value) or value < 0):
+                    raise ValueError("Stored energy must be finite and nonnegative.")
             return math.fsum(values)
         except OverflowError as exc:
             raise ValueError("Total stored energy exceeds numeric limits.") from exc
@@ -62,8 +64,10 @@ class Simulation:
     def update(self) -> None:
         """Advance movement, food acquisition and expenditure by one step."""
         dt = self.timestep
-        basal = self.settings.basal_metabolic_rate
-        cost = self.settings.movement_energy_cost
+        # Settings are immutable and validated at construction. The inventory
+        # validates reserves before the loop; food transfers validate any gains.
+        basal_requested = float(self.settings.basal_metabolic_rate) * dt
+        cost = float(self.settings.movement_energy_cost)
         before = self.total_stored_energy
         # Reject unrepresentable accounting totals before mutating state.
         try:
@@ -76,7 +80,8 @@ class Simulation:
             target = find_nearest_food(organism, self.environment.food)
             start = organism.position
             start_heading = organism.heading
-            limit = organism.affordable_movement_distance(basal, cost, dt)
+            budget = organism.energy - min(organism.energy, basal_requested)
+            limit = float(budget) / cost if cost > 0 else math.inf
             if target is None:
                 move_randomly(
                     organism, self.world, self.rng,
@@ -86,14 +91,13 @@ class Simulation:
                 move_towards_food(
                     organism, target, self.world, dt, max_distance=limit,
                 )
-            distance = math.dist(start, organism.position)
+            distance = math.dist(start, organism.position) if cost > 0 else 0.0
+            requested = cost * distance
             # Compare in energy units, not an absolute distance tolerance.
             if cost > 0:
-                budget = organism.energy - min(organism.energy, basal * dt)
                 after_basal = organism.energy_after_spending(
-                    organism.energy, basal * dt
+                    organism.energy, basal_requested
                 )
-                requested = cost * distance
                 payable = after_basal - organism.energy_after_spending(
                     after_basal, requested
                 ) if math.isfinite(requested) else 0.0
@@ -105,15 +109,15 @@ class Simulation:
                             requested, budget, rel_tol=1e-9, abs_tol=0.0))):
                     organism.position = start
                     organism.heading = start_heading
-                    distance = 0.0
-            movements.append((organism, distance))
+                    requested = 0.0
+            movements.append((organism, requested))
 
         self.environment.resolve_food_consumption(self.population.organisms)
         basal_spent = []
         movement_spent = []
-        for organism, distance in movements:
-            basal_spent.append(organism.apply_basal_metabolism(basal, dt))
-            movement_spent.append(organism.apply_movement_expenditure(cost, distance))
+        for organism, requested in movements:
+            basal_spent.append(organism._spend_validated_energy(basal_requested))
+            movement_spent.append(organism._spend_validated_energy(requested))
         self.last_basal_expenditure = math.fsum(basal_spent)
         self.last_movement_expenditure = math.fsum(movement_spent)
         self.cumulative_basal_expenditure += self.last_basal_expenditure

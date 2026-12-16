@@ -75,8 +75,15 @@ class Environment:
             key=lambda item: item.food_id,
         ):
             candidates = []
+            food_x = food.position[0]
 
             for organism in ordered:
+                # Reject impossible contact using the same squared-distance
+                # arithmetic as circles_touch; keep exact contact authoritative.
+                dx = organism.position[0] - food_x
+                radius = organism.radius + food.radius
+                if dx * dx > radius * radius:
+                    continue
                 if circles_touch(
                     organism.position,
                     organism.radius,
