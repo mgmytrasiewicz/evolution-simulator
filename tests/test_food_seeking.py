@@ -46,6 +46,7 @@ def test_exploration_fallback(positions):
         reference.rng, reference.settings.turn_rate, reference.timestep,
     )
     sim.update()
+    reference.population.organisms[0].advance_age()
     assert sim.population.organisms == reference.population.organisms
     assert sim.rng.getstate() == reference.rng.getstate()
 

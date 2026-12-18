@@ -1,8 +1,10 @@
 
 """Represent individual organisms in the simulation."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
+
+from simulation.settings import DEFAULT_SETTINGS, validate_lifespan
 
 
 @dataclass
@@ -17,9 +19,25 @@ class Organism:
     vision_range: float = 100.0
     energy: float = 100.0
 
+    max_lifespan: float = DEFAULT_SETTINGS.max_lifespan
+    updates_per_second: int = DEFAULT_SETTINGS.updates_per_second
+    age_steps: int = field(default=0, init=False)
+
+    @property
+    def age(self) -> float:
+        """Return chronological age in simulation seconds."""
+        return self.age_steps / self.updates_per_second
+
+    def advance_age(self) -> None:
+        """Count one completed simulation step."""
+        self.age_steps += 1
+
     def __post_init__(self) -> None:
-        """Validate the initial energy reserve."""
+        """Validate the initial energy reserve and aging parameters."""
         self._validate_energy(self.energy)
+        validate_lifespan(self.max_lifespan)
+        if type(self.updates_per_second) is not int or self.updates_per_second <= 0:
+            raise ValueError("Updates per second must be a positive integer.")
 
     @staticmethod
     def _validate_energy(value: float) -> None:

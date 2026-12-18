@@ -62,7 +62,7 @@ class Simulation:
             raise ValueError("Total stored energy exceeds numeric limits.") from exc
 
     def update(self) -> None:
-        """Advance movement, food acquisition and expenditure by one step."""
+        """Advance movement, food acquisition, expenditure and age by one step."""
         dt = self.timestep
         # Settings are immutable and validated at construction. The inventory
         # validates reserves before the loop; food transfers validate any gains.
@@ -126,6 +126,8 @@ class Simulation:
             self.total_stored_energy, -before,
             self.last_basal_expenditure, self.last_movement_expenditure,
         ))
+        for organism, _ in movements:
+            organism.advance_age()
         self.step_count += 1
 
     def advance(self, elapsed_ms: int) -> int:

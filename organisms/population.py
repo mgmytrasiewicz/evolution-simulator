@@ -46,5 +46,7 @@ class Population:
                         math.tau,
                     ),
                     energy=settings.initial_organism_energy,
+                    max_lifespan=settings.max_lifespan,
+                    updates_per_second=settings.updates_per_second,
                 )
             )
