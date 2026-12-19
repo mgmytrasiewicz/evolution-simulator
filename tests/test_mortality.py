@@ -63,12 +63,13 @@ def test_death_record_snapshot():
         record.energy_at_death = 0
 
 
-def test_classification_does_not_activate_mortality():
+def test_classification_matches_activated_mortality():
     sim = Simulation(Settings(initial_population=1, initial_food_count=0,
                               initial_organism_energy=0, max_lifespan=0.01))
     organism = sim.population.organisms[0]
     sim.update()
     assert classify_death(organism) is DeathCause.STARVATION
+    assert sim.last_death_records[0].cause is DeathCause.STARVATION
     sim.update()
-    assert sim.population.organisms == [organism]
-    assert organism.age_steps == 2
+    assert not sim.population.organisms
+    assert organism.age_steps == 1

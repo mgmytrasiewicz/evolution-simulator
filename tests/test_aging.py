@@ -35,15 +35,19 @@ def test_partial_time_and_zero_time_do_not_age():
     assert organism.age_steps == 1
 
 
-def test_age_does_not_activate_mortality():
+def test_age_stops_at_lifespan():
     sim = Simulation(Settings(initial_population=1, initial_food_count=0,
-                              max_lifespan=1, initial_organism_energy=0))
+                              max_lifespan=1, basal_metabolic_rate=0,
+                              movement_speed=0))
     organism = sim.population.organisms[0]
-    sim.advance(1000)
-    assert organism.age == organism.max_lifespan
-    sim.update()
-    assert organism.age > organism.max_lifespan
+    sim.advance(999)
+    assert organism.age < organism.max_lifespan
     assert sim.population.organisms == [organism]
+    sim.advance(1)
+    assert organism.age == organism.max_lifespan
+    assert not sim.population.organisms
+    sim.update()
+    assert organism.age == organism.max_lifespan
 
 
 def test_default_lifespan_boundary():

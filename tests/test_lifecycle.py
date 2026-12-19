@@ -66,7 +66,7 @@ def test_extinction_and_no_subsequent_activity():
     for organism in removed:
         organism.energy = 0
     sim.update()
-    records = sim.population.remove_dead(sim.step_count, sim.elapsed_time)
+    records = sim.last_death_records
     assert len(records) == 3
     assert not sim.population.organisms
     before = [vars(o).copy() for o in removed]

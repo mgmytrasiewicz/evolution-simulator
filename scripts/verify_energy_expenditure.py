@@ -19,11 +19,13 @@ def verify(seed, population, food, steps, basal=.5, cost=.02, energy=100):
         a.update()
         b.update()
         assert math.isclose(before, math.fsum((a.total_stored_energy,
-                            a.last_basal_expenditure, a.last_movement_expenditure)),
+                            a.last_basal_expenditure, a.last_movement_expenditure,
+                            a.last_mortality_energy_outflow)),
                             rel_tol=1e-9, abs_tol=1e-8)
         accounted = math.fsum((a.total_stored_energy,
                                a.cumulative_basal_expenditure,
-                               a.cumulative_movement_expenditure))
+                               a.cumulative_movement_expenditure,
+                               a.cumulative_mortality_energy_outflow))
         assert math.isclose(initial, accounted, rel_tol=1e-9, abs_tol=1e-8)
         max_residual = max(max_residual, abs(initial - accounted))
         assert a.population.organisms == b.population.organisms
@@ -35,7 +37,15 @@ def verify(seed, population, food, steps, basal=.5, cost=.02, energy=100):
         assert all(math.isfinite(o.energy) and o.energy >= 0
                    and a.world.is_position_inside(o.position)
                    for o in a.population.organisms)
-        assert len(a.population.organisms) == population
+        assert len(a.population.organisms) + a.cumulative_deaths == population
+        assert a.cumulative_deaths == a.cumulative_starvation_deaths + a.cumulative_old_age_deaths
+        assert a.last_death_records == b.last_death_records
+        assert a.cumulative_deaths == b.cumulative_deaths
+        assert a.cumulative_starvation_deaths == b.cumulative_starvation_deaths
+        assert a.cumulative_old_age_deaths == b.cumulative_old_age_deaths
+        assert a.cumulative_mortality_energy_outflow == b.cumulative_mortality_energy_outflow
+        assert a.last_mortality_energy_outflow == b.last_mortality_energy_outflow
+        assert all(o.energy > 0 and o.age < o.max_lifespan for o in a.population.organisms)
     assert a.step_count == b.step_count == steps
     print(f'PASS seed={seed} population={population} food={food} steps={steps} '
           f'basal={basal} cost={cost} initial={initial:g} '

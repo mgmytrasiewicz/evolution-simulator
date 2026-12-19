@@ -1,5 +1,5 @@
 
-"""Manage the initial organism population."""
+"""Manage the active organism population."""
 
 import math
 
@@ -52,18 +52,16 @@ class Population:
                 )
             )
 
-    
     def remove_dead(
         self, step: int, simulation_time: float
     ) -> tuple[DeathRecord, ...]:
         """Process a completed mortality checkpoint in population order.
 
         The caller must settle energy and advance ages first, and account
-        for the returned records' energy outflow. Not called by update yet.
+        for the returned records' energy outflow.
         """
         if type(step) is not int or step <= 0:
             raise ValueError("Death step must be a positive integer.")
-
         if (isinstance(simulation_time, bool)
                 or not isinstance(simulation_time, (int, float))
                 or not math.isfinite(simulation_time)
@@ -72,10 +70,8 @@ class Population:
 
         survivors: list[Organism] = []
         records: list[DeathRecord] = []
-
         for organism in self.organisms:
             cause = classify_death(organism)
-
             if cause is None:
                 survivors.append(organism)
             else:
@@ -90,5 +86,4 @@ class Population:
 
         result = tuple(records)
         self.organisms[:] = survivors
-
         return result
