@@ -3,6 +3,7 @@
 
 import math
 
+from organisms.mortality import DeathRecord, classify_death
 from organisms.organism import Organism
 from simulation.settings import Settings
 from simulation.world import World
@@ -50,3 +51,44 @@ class Population:
                     updates_per_second=settings.updates_per_second,
                 )
             )
+
+    
+    def remove_dead(
+        self, step: int, simulation_time: float
+    ) -> tuple[DeathRecord, ...]:
+        """Process a completed mortality checkpoint in population order.
+
+        The caller must settle energy and advance ages first, and account
+        for the returned records' energy outflow. Not called by update yet.
+        """
+        if type(step) is not int or step <= 0:
+            raise ValueError("Death step must be a positive integer.")
+
+        if (isinstance(simulation_time, bool)
+                or not isinstance(simulation_time, (int, float))
+                or not math.isfinite(simulation_time)
+                or simulation_time <= 0):
+            raise ValueError("Death time must be finite and positive.")
+
+        survivors: list[Organism] = []
+        records: list[DeathRecord] = []
+
+        for organism in self.organisms:
+            cause = classify_death(organism)
+
+            if cause is None:
+                survivors.append(organism)
+            else:
+                records.append(DeathRecord(
+                    organism_id=organism.organism_id,
+                    cause=cause,
+                    age=organism.age,
+                    energy_at_death=organism.energy,
+                    step=step,
+                    simulation_time=simulation_time,
+                ))
+
+        result = tuple(records)
+        self.organisms[:] = survivors
+
+        return result
