@@ -10,6 +10,7 @@ from organisms.behavior import (
     move_randomly,
     move_towards_food,
 )
+from organisms.mortality import DeathCause, DeathRecord
 from organisms.population import Population
 from simulation.settings import DEFAULT_SETTINGS, Settings
 from simulation.world import World
@@ -33,6 +34,12 @@ class Simulation:
         self.cumulative_basal_expenditure = 0.0
         self.cumulative_movement_expenditure = 0.0
         self.last_energy_balance_residual = 0.0
+        self.last_death_records: tuple[DeathRecord, ...] = ()
+        self.last_mortality_energy_outflow = 0.0
+        self.cumulative_mortality_energy_outflow = 0.0
+        self.cumulative_deaths = 0
+        self.cumulative_starvation_deaths = 0
+        self.cumulative_old_age_deaths = 0
         self.step_count = 0
         self._pending_units = 0
 
@@ -62,7 +69,7 @@ class Simulation:
             raise ValueError("Total stored energy exceeds numeric limits.") from exc
 
     def update(self) -> None:
-        """Advance movement, food acquisition and expenditure by one step."""
+        """Advance movement, food acquisition, expenditure, age and mortality by one step."""
         dt = self.timestep
         # Settings are immutable and validated at construction. The inventory
         # validates reserves before the loop; food transfers validate any gains.
@@ -72,7 +79,8 @@ class Simulation:
         # Reject unrepresentable accounting totals before mutating state.
         try:
             math.fsum((before, self.cumulative_basal_expenditure,
-                       self.cumulative_movement_expenditure))
+                       self.cumulative_movement_expenditure,
+                       self.cumulative_mortality_energy_outflow))
         except OverflowError as exc:
             raise ValueError("Energy accounting exceeds numeric limits.") from exc
         movements = []
@@ -122,9 +130,27 @@ class Simulation:
         self.last_movement_expenditure = math.fsum(movement_spent)
         self.cumulative_basal_expenditure += self.last_basal_expenditure
         self.cumulative_movement_expenditure += self.last_movement_expenditure
+        for organism, _ in movements:
+            organism.advance_age()
+        completed_step = self.step_count + 1
+        self.last_death_records = self.population.remove_dead(
+            completed_step, completed_step * dt
+        )
+        self.last_mortality_energy_outflow = math.fsum(
+            record.energy_at_death for record in self.last_death_records
+        )
+        self.cumulative_mortality_energy_outflow += self.last_mortality_energy_outflow
+        self.cumulative_deaths += len(self.last_death_records)
+        self.cumulative_starvation_deaths += sum(
+            record.cause is DeathCause.STARVATION for record in self.last_death_records
+        )
+        self.cumulative_old_age_deaths += sum(
+            record.cause is DeathCause.OLD_AGE for record in self.last_death_records
+        )
         self.last_energy_balance_residual = math.fsum((
             self.total_stored_energy, -before,
             self.last_basal_expenditure, self.last_movement_expenditure,
+            self.last_mortality_energy_outflow,
         ))
         self.step_count += 1
 

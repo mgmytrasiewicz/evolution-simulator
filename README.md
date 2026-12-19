@@ -4,11 +4,11 @@ A modular 2D artificial-life and evolution simulator built with Python.
 
 ## Project overview
 
-EvoWorld aims to demonstrate evolution emerging from inherited variation, mutation, resource competition and differential reproduction. The planned initial reproduction model is asexual. Phase 1 established the technical foundation. Phase 2 now supports exploration, food pursuit and automatic food consumption; organisms acquire and spend energy, with energy-dependent movement. Aging, death and reproduction are not yet implemented.
+EvoWorld aims to demonstrate evolution emerging from inherited variation, mutation, resource competition and differential reproduction. The planned initial reproduction model is asexual. Phase 1 established the technical foundation. Phase 2 now supports exploration, food pursuit and automatic food consumption; organisms acquire and spend energy, with energy-dependent movement. Chronological aging, automatic starvation and old-age mortality are implemented. Reproduction and genetic inheritance are not yet implemented.
 
 ## Development status
 
-**Phase 2 — Survival:** Tasks 2.1–2.3 merged; Task 2.4 implementation accepted on the feature branch at `6c23a15`, with release integration completed. The next planned survival mechanic is aging and death, subject to design review.
+**Phase 2 — Survival:** Tasks 2.1–2.4 integrated; Task 2.5.5 accepted on the feature branch at `4b1f143` (579 local tests). Task 2.5.6 documentation and final review are pending local acceptance and explicit merge approval. See the [consolidated aging and death report](docs/task-2.5-aging-and-death.md) and [roadmap](docs/roadmap.md).
 
 See the [Phase 1 report](docs/phase1-completion-report.md), [Task 2.2 report](docs/task-2.2-food-detection.md), [Task 2.3 report](docs/task-2.3-food-consumption.md), [energy model and release report](docs/task-2.4-energy.md), and [calibration report](docs/task-2.4.8-calibration.md).
 
@@ -49,8 +49,9 @@ Defaults are defined in `simulation/settings.py`:
 | Initial organism energy | 100.0 EU |
 | `basal_metabolic_rate` | 0.5 EU/s |
 | `movement_energy_cost` | 0.02 EU/world unit |
+| `max_lifespan` | 300 simulation seconds |
 
-Food transfers its full stored energy to the winning organism. There is no energy cap. Basal and movement expenditure reduce reserves; depleted organisms remain alive and can consume reachable food.
+Food transfers its full stored energy to the winning organism. There is no energy cap. Basal and movement expenditure reduce reserves; organisms may consume reachable food before the end-of-step mortality checkpoint. Exact-zero energy at that checkpoint causes starvation; reaching maximum lifespan causes old-age death unless starvation takes precedence.
 
 ## Architecture
 
@@ -63,7 +64,8 @@ simulation/
   geometry.py               # Physical contact calculations
 organisms/
   organism.py               # Individual organism data and safe energy operations
-  population.py             # Initial population and IDs
+  population.py             # Initial population, IDs and safe removal
+  mortality.py              # Death classification and immutable records
   behavior.py              # Exploration, food detection and pursuit
   genome.py, genetics.py   # Future mechanics
 environment/               # Food data, ownership and consumption
@@ -86,7 +88,7 @@ for _ in range(1000):
 print(sim.step_count)  # 1000
 ```
 
-Run `python -m pytest -q` from the project root. Task 2.4 expected regression baseline: 511 tests (including four Pygame tests); local acceptance reported passing. Tests cover initialization, boundaries, unique IDs, seeded reproducibility, fixed-step scheduling, perception, pursuit, debug independence and extended stability. There is no command-line headless mode yet.
+Run `python -m pytest -q` from the project root. Accepted Task 2.5.5 regression baseline: 579 tests (including four Pygame tests); local acceptance reported passing. Tests cover initialization, boundaries, unique IDs, seeded reproducibility, fixed-step scheduling, perception, pursuit, debug independence and extended stability. There is no command-line headless mode yet.
 
 ## Technology and roadmap
 
@@ -120,4 +122,20 @@ Run `python -m scripts.verify_food_consumption` from the repository root for ext
 
 ## Phase 2 — Task 2.4
 
-Each fixed step reserves basal energy, limits movement to the affordable distance, resolves food contact after all organisms move, then settles basal and movement costs. Food is an internal transfer; expenditure is a tracked sink. Set both costs to zero for legacy behavior. See the [energy model](docs/task-2.4-energy.md) for equations, accounting interfaces, limitations and verification commands. [ADR-ENERGY-001](docs/decisions/ADR-ENERGY-001.md) records deferred Phase 3 sensory expenditure.
+Each fixed step reserves basal energy, limits movement to the affordable distance, resolves food contact after all organisms move, then settles basal and movement costs. Food is an internal transfer; expenditure is a tracked sink. Setting both costs to zero disables those expenditures, not mortality. See the [energy model](docs/task-2.4-energy.md) for equations, accounting interfaces, limitations and verification commands. [ADR-ENERGY-001](docs/decisions/ADR-ENERGY-001.md) records deferred Phase 3 sensory expenditure.
+
+## Phase 2 — Task 2.5
+
+Each completed step advances age after feeding and energy settlement, classifies mortality, records deaths and removes dead organisms. Starvation takes precedence over old age. Remaining energy at death leaves the modeled inventory; no carcasses or recycling exist. The simulation continues after extinction.
+
+Run the verification commands from the project root (calibration may take several minutes):
+
+```powershell
+python -m pytest -q
+python -m scripts.verify_energy_expenditure
+python -m scripts.verify_food_consumption
+python -m scripts.verify_mortality
+python -m scripts.calibrate_energy
+```
+
+Expected: 579 tests with Pygame, eight energy scenarios, six food scenarios, E1–E10 and 30 calibration experiments. See the [final review](docs/task-2.5-aging-and-death.md) for limitations, results and release gates. Historical reports describe their original checkpoints; later mortality behavior supersedes earlier immortality assumptions.

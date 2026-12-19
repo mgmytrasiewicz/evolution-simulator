@@ -36,7 +36,9 @@ def test_energy_budget(energy, speed, distance, remaining, directed):
     assert sim.last_basal_expenditure == pytest.approx(min(energy, .5))
     assert sim.last_movement_expenditure == pytest.approx(distance * .02)
     assert o.speed == speed
-    assert sim.population.organisms == [o]
+    assert sim.population.organisms == ([] if remaining == 0 else [o])
+    assert sim.cumulative_deaths == int(remaining == 0)
+    assert sim.last_mortality_energy_outflow == 0
     assert sim.step_count == 1
 
 

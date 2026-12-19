@@ -51,8 +51,13 @@ class Settings:
     basal_metabolic_rate: float = 0.5
     movement_energy_cost: float = 0.02
 
+    # Maximum chronological lifespan in simulation seconds
+    max_lifespan: float = 300.0
+
     def __post_init__(self) -> None:
         """Validate physical radii, behavior, and energy parameters."""
+
+        validate_lifespan(self.max_lifespan)
 
         for name in ("organism_radius", "food_radius"):
             value = getattr(self, name)
@@ -87,6 +92,18 @@ class Settings:
                 raise ValueError(
                     f"{name} must be finite and nonnegative."
                 )
+
+def validate_lifespan(value: float) -> None:
+    """Reject nonpositive or nonfinite lifespans in seconds."""
+    try:
+        valid = (not isinstance(value, bool)
+                 and isinstance(value, (int, float))
+                 and math.isfinite(value) and value > 0)
+    except OverflowError:
+        valid = False
+    if not valid:
+        raise ValueError("max_lifespan must be finite and positive.")
+
 
 # Shared default configuration
 DEFAULT_SETTINGS = Settings()
