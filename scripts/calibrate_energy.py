@@ -4,7 +4,7 @@ from dataclasses import replace
 import math
 from statistics import median
 
-from organisms.organism import Organism
+from organisms.mortality import DeathCause, classify_death
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
 
@@ -20,6 +20,7 @@ def check_balance(sim: Simulation, initial: float) -> float:
         sim.total_stored_energy,
         sim.cumulative_basal_expenditure,
         sim.cumulative_movement_expenditure,
+        sim.cumulative_mortality_energy_outflow,
     ))
     residual = abs(initial - accounted)
     assert math.isclose(initial, accounted, rel_tol=1e-9, abs_tol=1e-8)
@@ -31,14 +32,16 @@ def controlled_depletion(speed: float, rate: int, basal: float,
                          cost: float) -> tuple[float, float, float]:
     """Compare exact theory to simulated depletion, free of food and walls."""
     settings = replace(
-        DEFAULT_SETTINGS, initial_population=0, initial_food_count=0,
+        DEFAULT_SETTINGS, initial_population=1, initial_food_count=0,
+        movement_speed=speed,
         world_width=20000, world_height=20000, turn_rate=0,
         updates_per_second=rate, basal_metabolic_rate=basal,
         movement_energy_cost=cost,
     )
     sim = Simulation(settings)
-    organism = Organism(0, (100.0, 100.0), 6, speed=speed, energy=100.0)
-    sim.population.organisms.append(organism)
+    organism = sim.population.organisms[0]
+    organism.position = (100.0, 100.0)
+    organism.heading = 0.0
     expenditure_rate = basal + cost * speed
     theoretical = organism.energy / expenditure_rate
     max_error = 0.0
@@ -61,12 +64,19 @@ def controlled_depletion(speed: float, rate: int, basal: float,
         if organism.energy <= 1e-8 and depleted_at is None:
             depleted_at = sim.elapsed_time
         check_balance(sim, 100.0)
+        if sim.last_death_records:
+            assert sim.last_death_records[0].cause is DeathCause.STARVATION
+            assert organism.energy == 0
+            assert not sim.population.organisms
+            death_at = sim.elapsed_time
+            break
         assert sim.population.organisms == [organism]
     assert depleted_at is not None
+    assert sim.cumulative_starvation_deaths == 1
     assert theoretical - 1e-8 <= depleted_at <= theoretical + sim.timestep + 1e-8
     print(f"PASS speed={speed:g} Hz={rate} basal={basal:g} cost={cost:g} "
           f"theory={theoretical:.6f}s measured={depleted_at:.6f}s "
-          f"max energy error={max_error:.3g} EU")
+          f"death={death_at:.6f}s max energy error={max_error:.3g} EU")
     return theoretical, depleted_at, max_error
 
 
@@ -86,14 +96,20 @@ def matched_scene(seed: int, food_count: int, basal: float,
     return sim
 
 
-def summarize(sim: Simulation) -> dict[str, float]:
+def summarize(sim: Simulation) -> dict[str, float | None]:
     """Read energy statistics without altering live simulation state."""
     energies = [organism.energy for organism in sim.population.organisms]
     return {
-        "mean": math.fsum(energies) / len(energies),
-        "median": median(energies),
-        "minimum": min(energies),
-        "maximum": max(energies),
+        "mean": math.fsum(energies) / len(energies) if energies else None,
+        "median": median(energies) if energies else None,
+        "minimum": min(energies) if energies else None,
+        "maximum": max(energies) if energies else None,
+        "active": len(energies),
+        "survival": len(energies) / sim.settings.initial_population if sim.settings.initial_population else None,
+        "deaths": sim.cumulative_deaths,
+        "starvation": sim.cumulative_starvation_deaths,
+        "old_age": sim.cumulative_old_age_deaths,
+        "mortality": sim.cumulative_mortality_energy_outflow,
         "depleted": sum(energy <= 1e-8 for energy in energies),
         "food_left": len(sim.environment.food),
         "basal": sim.cumulative_basal_expenditure,
@@ -102,7 +118,7 @@ def summarize(sim: Simulation) -> dict[str, float]:
 
 
 def population_experiment(seed: int, food_count: int, basal: float,
-                          cost: float) -> dict[int, dict[str, float]]:
+                          cost: float) -> dict[int, dict[str, float | None]]:
     """Check invariants at every step and report fixed-time snapshots."""
     sim = matched_scene(seed, food_count, basal, cost)
     initial = sim.total_stored_energy
@@ -112,17 +128,23 @@ def population_experiment(seed: int, food_count: int, basal: float,
     snapshots = {}
     rate = sim.settings.updates_per_second
     for step in range(1, CHECKPOINT_SECONDS[-1] * rate + 1):
-        previous_positions = [o.position for o in sim.population.organisms]
-        previous_energies = [o.energy for o in sim.population.organisms]
+        previous = {o.organism_id: (o, o.position, o.energy)
+                    for o in sim.population.organisms}
         sim.update()
         organisms = sim.population.organisms
-        assert len(organisms) == 100
+        assert len(organisms) + sim.cumulative_deaths == 100
+        assert sim.cumulative_deaths == sim.cumulative_starvation_deaths + sim.cumulative_old_age_deaths
+        survivors = {o.organism_id for o in organisms}
+        deaths = {r.organism_id for r in sim.last_death_records}
+        assert not survivors & deaths
+        assert survivors | deaths == previous.keys()
+        assert all(classify_death(o) is None for o in organisms)
+        assert sim.last_mortality_energy_outflow == math.fsum(r.energy_at_death for r in sim.last_death_records)
         assert len(sim.environment.food) <= previous_food
         previous_food = len(sim.environment.food)
         max_residual = max(max_residual, check_balance(sim, initial))
         distances = []
-        for o, position, reserve in zip(organisms, previous_positions,
-                                        previous_energies):
+        for o, position, reserve in previous.values():
             assert math.isfinite(o.energy) and o.energy >= 0
             assert sim.world.is_position_inside(o.position)
             distance = math.dist(position, o.position)
@@ -140,6 +162,11 @@ def population_experiment(seed: int, food_count: int, basal: float,
     return snapshots
 
 
+def defined_median(values: list[float | None]) -> float | None:
+    """Aggregate only defined observations; extinction is not zero energy."""
+    defined = [v for v in values if v is not None]
+    return median(defined) if defined else None
+
 def main() -> None:
     print("CONTROLLED DEPLETION")
     for rate in (15, 30, 60):
@@ -156,13 +183,14 @@ def main() -> None:
                    for seed in SEEDS]
         print(f"SUMMARY food={food_count} basal={basal:g} cost={cost:g}")
         print("seconds | mean | median | min | max | depleted | food left "
-              "| basal EU | movement EU (median across 3 seeds)")
+              "| basal EU | movement EU | active | survival | deaths | starvation | old age | mortality EU (median across defined seeds)")
         for seconds in CHECKPOINT_SECONDS:
             rows = [result[seconds] for result in results]
             keys = ("mean", "median", "minimum", "maximum", "depleted",
-                    "food_left", "basal", "movement")
-            values = [median(row[key] for row in rows) for key in keys]
-            print(f"{seconds:7d} | " + " | ".join(f"{v:.4f}" for v in values))
+                    "food_left", "basal", "movement", "active", "survival",
+                    "deaths", "starvation", "old_age", "mortality")
+            values = [defined_median([row[key] for row in rows]) for key in keys]
+            print(f"{seconds:7d} | " + " | ".join(f"{v:.4f}" if v is not None else "N/A" for v in values))
     print("\nAll 6 controlled and 24 population experiments passed.")
 
 

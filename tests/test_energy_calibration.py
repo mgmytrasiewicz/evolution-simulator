@@ -86,3 +86,19 @@ def test_density_experiments_share_initial_state():
     assert len(high.environment.food) == high.settings.initial_food_count == 400
     assert summarize(low)["mean"] == 100.0
     assert summarize(low)["depleted"] == 0
+
+
+def test_extinct_summary_and_balance():
+    from scripts.calibrate_energy import check_balance, defined_median
+    sim = Simulation(replace(DEFAULT_SETTINGS, initial_population=1,
+                             initial_food_count=0, max_lifespan=0.01,
+                             movement_speed=0, basal_metabolic_rate=0))
+    sim.update()
+    stats = summarize(sim)
+    assert all(stats[k] is None for k in ('mean', 'median', 'minimum', 'maximum'))
+    assert stats['active'] == stats['survival'] == 0
+    assert stats['deaths'] == stats['old_age'] == 1
+    assert stats['mortality'] == 100
+    assert check_balance(sim, 100) == 0
+    assert defined_median([None, 2, 4]) == 3
+    assert defined_median([None]) is None
