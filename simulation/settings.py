@@ -3,6 +3,17 @@
 
 from dataclasses import dataclass
 import math
+from types import MappingProxyType
+
+
+# Inclusive gene boundaries (minimum, maximum).
+GENE_BOUNDS = MappingProxyType({
+    "speed": (0.0, 120.0),
+    "vision_range": (0.0, 300.0),
+    "radius": (1.0, 20.0),
+    "basal_metabolic_rate": (0.1, 2.0),
+    "reproduction_threshold": (50.0, 500.0),
+})
 
 
 @dataclass(frozen=True)
@@ -54,10 +65,14 @@ class Settings:
     # Maximum chronological lifespan in simulation seconds
     max_lifespan: float = 300.0
 
+    # Genetic configuration (EU)
+    reproduction_threshold: float = 150.0
+
     def __post_init__(self) -> None:
         """Validate physical radii, behavior, and energy parameters."""
 
         validate_lifespan(self.max_lifespan)
+        validate_gene("reproduction_threshold", self.reproduction_threshold)
 
         for name in ("organism_radius", "food_radius"):
             value = getattr(self, name)
@@ -103,6 +118,17 @@ def validate_lifespan(value: float) -> None:
         valid = False
     if not valid:
         raise ValueError("max_lifespan must be finite and positive.")
+
+
+def validate_gene(name: str, value: float) -> None:
+    """Reject nonnumeric, nonfinite or out-of-range gene values."""
+    lower, upper = GENE_BOUNDS[name]
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not lower <= value <= upper
+    ):
+        raise ValueError(f"{name} must be a number in [{lower}, {upper}].")
 
 
 # Shared default configuration
