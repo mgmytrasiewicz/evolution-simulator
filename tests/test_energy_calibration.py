@@ -6,6 +6,7 @@ import math
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from scripts.calibrate_energy import matched_scene, summarize
 from simulation.geometry import circles_touch
@@ -23,7 +24,7 @@ def test_fast_settlement_matches_checked_public_methods(basal, cost, energy, foo
         basal_metabolic_rate=basal, movement_energy_cost=cost,
     )
     sim = Simulation(settings)
-    organism = Organism(0, (100.0, 100.0), 6, energy=energy)
+    organism = Organism(0, (100.0, 100.0), genome=Genome(radius=6), energy=energy)
     sim.population.organisms.append(organism)
     expected = replace(organism)
     if food_present:
@@ -68,7 +69,7 @@ def test_contact_prefilter_matches_exact_geometry(radius, food_radius, offset_ki
         "outside": (math.nextafter(total_radius, math.inf), 0.0),
         "diagonal": (0.5 * total_radius, total_radius),
     }[offset_kind]
-    organism = Organism(0, (dx, dy), radius)
+    organism = Organism(0, (dx, dy), genome=Genome(radius=radius))
     food = Food(0, (0.0, 0.0), 25.0, radius=food_radius)
     sim.environment.food.append(food)
     touching = circles_touch(organism.position, radius, food.position, food_radius)

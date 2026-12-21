@@ -8,6 +8,7 @@ import pytest
 
 from environment.food import Food
 from organisms.behavior import move_towards_food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.world import World
 
@@ -24,7 +25,7 @@ from simulation.world import World
 )
 def test_direction(target, expected, heading):
     world = World(100, 100, random.Random(42))
-    organism = Organism(0, (50, 50), 6)
+    organism = Organism(0, (50, 50), genome=Genome(radius=6))
 
     move_towards_food(
         organism, Food(0, target, 10), world, 0.25
@@ -38,7 +39,7 @@ def test_direction(target, expected, heading):
 @pytest.mark.parametrize("dt", [0.25, 1.0])
 def test_arrival_without_overshoot(dt):
     world = World(100, 100, random.Random(42))
-    organism = Organism(0, (50, 50), 6)
+    organism = Organism(0, (50, 50), genome=Genome(radius=6))
     food = Food(0, (56, 58), 10)
 
     move_towards_food(organism, food, world, dt)
@@ -62,9 +63,7 @@ def test_arrival_without_overshoot(dt):
 )
 def test_no_movement(speed, dt, target):
     world = World(100, 100, random.Random(42))
-    organism = Organism(
-        0, (50, 50), 6, speed=speed, heading=1.5
-    )
+    organism = Organism(0, (50, 50), genome=Genome(radius=6, speed=speed), heading=1.5)
 
     move_towards_food(
         organism, Food(0, target, 10), world, dt
@@ -76,7 +75,7 @@ def test_no_movement(speed, dt, target):
 
 def test_boundary_clamp():
     world = World(100, 100, random.Random(42))
-    organism = Organism(0, (99, 50), 6)
+    organism = Organism(0, (99, 50), genome=Genome(radius=6))
 
     move_towards_food(
         organism, Food(0, (100, 50), 10), world, 1
@@ -94,8 +93,8 @@ def test_no_randomness_or_food_changes():
     state = rng.getstate()
 
     food = Food(0, (80, 50), 10)
-    first = Organism(0, (50, 50), 6)
-    second = Organism(0, (50, 50), 6)
+    first = Organism(0, (50, 50), genome=Genome(radius=6))
+    second = Organism(0, (50, 50), genome=Genome(radius=6))
 
     for _ in range(10):
         move_towards_food(first, food, world, 0.1)

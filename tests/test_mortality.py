@@ -6,6 +6,7 @@ import math
 import pytest
 
 from organisms.mortality import DeathCause, DeathRecord, classify_death
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import Settings
 from simulation.simulation import Simulation
@@ -28,7 +29,7 @@ from simulation.simulation import Simulation
     ],
 )
 def test_classification(energy, age_steps, expected):
-    organism = Organism(0, (0, 0), 6, energy=energy)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), energy=energy)
     organism.age_steps = age_steps
     before = vars(organism).copy()
     assert classify_death(organism) is expected
@@ -38,8 +39,7 @@ def test_classification(energy, age_steps, expected):
 
 @pytest.mark.parametrize("rate", [15, 30, 60])
 def test_fractional_lifespan(rate):
-    organism = Organism(0, (0, 0), 6, max_lifespan=0.11,
-                        updates_per_second=rate)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), max_lifespan=0.11, updates_per_second=rate)
     while organism.age < organism.max_lifespan:
         assert classify_death(organism) is None
         organism.advance_age()
@@ -52,7 +52,7 @@ def test_death_cause_values():
 
 
 def test_death_record_snapshot():
-    organism = Organism(7, (0, 0), 6, energy=40)
+    organism = Organism(7, (0, 0), genome=Genome(radius=6), energy=40)
     organism.age_steps = 9000
     record = DeathRecord(organism.organism_id, DeathCause.OLD_AGE,
                          organism.age, organism.energy, 9030, 301.0)

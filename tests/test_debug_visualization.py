@@ -6,6 +6,7 @@ import pytest
 pygame = pytest.importorskip("pygame")
 
 from environment.food import Food
+from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
 from visualization.renderer import Renderer
@@ -69,7 +70,13 @@ def test_render_uses_entity_radii(scene):
     sim, renderer = scene
 
     organism = sim.population.organisms[0]
-    organism.radius = 12
+    sim.population.organisms[0] = Organism(
+        organism.organism_id, organism.position,
+        genome=replace(organism.genome, radius=12),
+        heading=organism.heading, energy=organism.energy,
+        max_lifespan=organism.max_lifespan,
+        updates_per_second=organism.updates_per_second,
+    )
 
     sim.environment.food[:] = [
         Food(0, (250, 200), 10, radius=8)

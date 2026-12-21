@@ -4,6 +4,7 @@ from dataclasses import replace
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -20,8 +21,8 @@ def scene(organisms, foods, seed=42):
 
 @pytest.mark.parametrize('reverse', [False, True])
 def test_all_move_before_competition(reverse):
-    a = Organism(0, (85, 100), 6, speed=40)
-    b = Organism(1, (110, 100), 6, speed=40)
+    a = Organism(0, (85, 100), genome=Genome(radius=6, speed=40))
+    b = Organism(1, (110, 100), genome=Genome(radius=6, speed=40))
     sim = scene([b, a] if reverse else [a, b], [Food(0, (100, 100), 25)])
     sim.update()
     assert a.position == (95, 100)
@@ -32,7 +33,7 @@ def test_all_move_before_competition(reverse):
 
 
 def test_retarget_next_step():
-    o = Organism(0, (100, 100), 6)
+    o = Organism(0, (100, 100), genome=Genome(radius=6))
     sim = scene([o], [Food(0, (105, 100), 25), Food(1, (130, 100), 25)])
     sim.update()
     assert o.position == (105, 100)
@@ -46,7 +47,7 @@ def test_retarget_next_step():
 
 
 def test_multiple_food_and_no_repeat():
-    o = Organism(0, (100, 100), 6, speed=0)
+    o = Organism(0, (100, 100), genome=Genome(radius=6, speed=0))
     sim = scene([o], [Food(0, (100, 100), 25), Food(1, (109, 100), 10)])
     sim.update()
     assert o.energy == 135
@@ -56,7 +57,7 @@ def test_multiple_food_and_no_repeat():
 
 
 def test_separated_food_remains():
-    o = Organism(0, (100, 100), 6, speed=0)
+    o = Organism(0, (100, 100), genome=Genome(radius=6, speed=0))
     food = Food(0, (110, 100), 25)
     sim = scene([o], [food])
     sim.update()
@@ -74,8 +75,8 @@ def test_empty_population():
 
 def test_seeded_tie_during_update():
     def run():
-        a = Organism(0, (95, 100), 6, speed=0)
-        b = Organism(1, (105, 100), 6, speed=0)
+        a = Organism(0, (95, 100), genome=Genome(radius=6, speed=0))
+        b = Organism(1, (105, 100), genome=Genome(radius=6, speed=0))
         sim = scene([a, b], [Food(0, (100, 100), 25)])
         sim.update()
         assert sorted([a.energy, b.energy]) == [100, 125]

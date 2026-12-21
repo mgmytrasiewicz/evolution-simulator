@@ -3,6 +3,7 @@
 
 import pytest
 
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 
@@ -21,7 +22,7 @@ from simulation.settings import DEFAULT_SETTINGS
     ],
 )
 def test_basal_expenditure(initial, rate, dt, spent, remaining):
-    organism = Organism(0, (0, 0), 6, energy=initial)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), energy=initial)
 
     assert organism.apply_basal_metabolism(
         rate, dt
@@ -38,7 +39,7 @@ def test_basal_expenditure(initial, rate, dt, spent, remaining):
      float("-inf"), "1", None, 10**400],
 )
 def test_invalid_input_preserves_state(name, value):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
 
     arguments = {"rate": 0.5, "dt": 1.0}
     arguments[name] = value
@@ -53,7 +54,7 @@ def test_invalid_input_preserves_state(name, value):
 
 @pytest.mark.parametrize("frequency", [15, 30, 60, 120])
 def test_timestep_consistency(frequency):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
 
     spent = sum(
         organism.apply_basal_metabolism(
@@ -72,7 +73,7 @@ def test_timestep_consistency(frequency):
 
 
 def test_invalid_stored_energy():
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     organism.energy = -1
 
     with pytest.raises(ValueError, match="Energy"):
@@ -82,7 +83,7 @@ def test_invalid_stored_energy():
 
 
 def test_metabolism_preserves_other_state_and_allows_recovery():
-    organism = Organism(0, (3, 4), 6, energy=0.25)
+    organism = Organism(0, (3, 4), genome=Genome(radius=6), energy=0.25)
     before = vars(organism).copy()
 
     assert organism.apply_basal_metabolism(0.5, 1) == 0.25
