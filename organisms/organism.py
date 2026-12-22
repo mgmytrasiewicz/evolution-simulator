@@ -22,18 +22,6 @@ class Organism:
     updates_per_second: int = DEFAULT_SETTINGS.updates_per_second
     age_steps: int = field(default=0, init=False)
 
-    def __setattr__(self, name: str, value: object) -> None:
-        """Allow genome initialization but prevent normal replacement."""
-        if name == "genome" and "genome" in self.__dict__:
-            raise AttributeError("An organism's genome cannot be replaced.")
-        super().__setattr__(name, value)
-
-    def __delattr__(self, name: str) -> None:
-        """Prevent removal of the inherited genome."""
-        if name == "genome":
-            raise AttributeError("An organism's genome cannot be deleted.")
-        super().__delattr__(name)
-
     @property
     def speed(self) -> float:
         """Return the inherited speed."""
@@ -186,3 +174,27 @@ class Organism:
         reserved = min(self.energy, float(basal_rate) * float(dt))
         budget = self.energy - reserved
         return float(budget) / float(movement_cost)
+
+
+class _GenomeProtection:
+    """Protect the dataclass genome field without intercepting other writes."""
+
+    def __get__(self, instance: Organism | None, owner=None):
+        if instance is None:
+            return self
+        try:
+            return instance.__dict__["genome"]
+        except KeyError:
+            raise AttributeError("genome") from None
+
+    def __set__(self, instance: Organism, value: Genome) -> None:
+        if "genome" in instance.__dict__:
+            raise AttributeError("An organism's genome cannot be replaced.")
+        instance.__dict__["genome"] = value
+
+    def __delete__(self, instance: Organism) -> None:
+        raise AttributeError("An organism's genome cannot be deleted.")
+
+
+# Install after dataclass generates its constructor and default factory.
+Organism.genome = _GenomeProtection()
