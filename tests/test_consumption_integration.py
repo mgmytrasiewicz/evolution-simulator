@@ -11,7 +11,7 @@ from simulation.simulation import Simulation
 
 
 def scene(organisms, foods, seed=42):
-    sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0, initial_population=0,
+    sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0, initial_population=0,
                              initial_food_count=0, updates_per_second=4,
                              random_seed=seed))
     sim.population.organisms.extend(organisms)

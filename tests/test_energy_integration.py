@@ -77,7 +77,7 @@ def test_food_target_actual_distance():
     (0, 0, 40, 0), (.5, 0, 40, 0), (0, .02, 0, 0),
 ])
 def test_disabled_costs(basal, cost, expected_distance, expected_energy):
-    sim, o = scene(0, basal_metabolic_rate=basal, movement_energy_cost=cost)
+    sim, o = scene(0, basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate, movement_energy_cost=cost)
     sim.update()
     assert math.dist((100, 100), o.position) == pytest.approx(expected_distance)
     assert o.energy == expected_energy

@@ -16,7 +16,7 @@ def total_energy(sim: Simulation) -> float:
 
 def verify(seed: int, population: int, food: int, steps: int) -> None:
     settings = replace(DEFAULT_SETTINGS, random_seed=seed,
-                       basal_metabolic_rate=0, movement_energy_cost=0,
+                       basal_metabolism_multiplier=0, movement_energy_cost=0,
                        initial_population=population, initial_food_count=food)
     a, b = Simulation(settings), Simulation(settings)
     initial = total_energy(a)
@@ -48,7 +48,7 @@ def main() -> None:
         verify(42, population, food, 300)
     timings = []
     for _ in range(5):
-        sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0))
+        sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0))
         start = perf_counter()
         for _ in range(300):
             sim.update()

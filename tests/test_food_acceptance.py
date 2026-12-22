@@ -13,7 +13,7 @@ from simulation.simulation import Simulation
 
 def make_scene() -> Simulation:
     """Create a controlled scene with one organism and no food."""
-    sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0, initial_population=1,
+    sim = Simulation(replace(DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0, initial_population=1,
                              initial_food_count=0, updates_per_second=4))
     sim.population.organisms[0].position = (100, 100)
     return sim
@@ -63,7 +63,7 @@ def test_frame_partition_with_food():
 
 @pytest.mark.parametrize("seed", [42, 123])
 def test_extended_run(seed):
-    settings = replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0, initial_population=20,
+    settings = replace(DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0, initial_population=20,
                        initial_food_count=40, random_seed=seed)
     first = Simulation(settings)
     second = Simulation(settings)

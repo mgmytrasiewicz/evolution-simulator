@@ -51,7 +51,7 @@ def test_seed_reproducibility():
 
 
 def test_update_preserves_organisms_and_energy():
-    settings = replace(DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0)
+    settings = replace(DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0)
     sim = Simulation(settings)
     before = Simulation(settings)
     sim.advance(1000)

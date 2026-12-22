@@ -9,7 +9,7 @@ from simulation.simulation import Simulation
 def verify(seed, population, food, steps, basal=.5, cost=.02, energy=100):
     settings = replace(DEFAULT_SETTINGS, random_seed=seed,
                        initial_population=population, initial_food_count=food,
-                       basal_metabolic_rate=basal, movement_energy_cost=cost,
+                       basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate, movement_energy_cost=cost,
                        initial_organism_energy=energy)
     a, b = Simulation(settings), Simulation(settings)
     initial = a.total_stored_energy

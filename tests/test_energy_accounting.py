@@ -34,7 +34,7 @@ def test_inventory(population, food):
 @pytest.mark.parametrize('basal,cost', [(.5, .02), (0, 0), (.5, 0), (0, .02)])
 def test_balance_and_reproducibility(seed, basal, cost):
     settings = replace(DEFAULT_SETTINGS, initial_population=8, initial_food_count=20,
-                       random_seed=seed, basal_metabolic_rate=basal,
+                       random_seed=seed, basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate,
                        movement_energy_cost=cost)
     a, b = Simulation(settings), Simulation(settings)
     initial = a.total_stored_energy
@@ -115,7 +115,7 @@ def test_inventory_overflow_before_update():
 
 def test_rounding_overshoot_rolls_back(monkeypatch):
     sim = make_sim(initial_population=0, initial_food_count=0,
-                   updates_per_second=1, basal_metabolic_rate=0,
+                   updates_per_second=1, basal_metabolism_multiplier=0,
                    movement_energy_cost=1e12)
     o = Organism(0, (0., 0.), genome=Genome(radius=6), energy=1.)
     sim.population.organisms.append(o)

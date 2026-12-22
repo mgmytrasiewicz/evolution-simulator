@@ -67,6 +67,8 @@ class Settings:
 
     # Genetic configuration (EU)
     reproduction_threshold: float = 150.0
+    # Non-inherited experimental control.
+    basal_metabolism_multiplier: float = 1.0
 
     def __post_init__(self) -> None:
         """Validate physical radii, behavior, and energy parameters."""
@@ -86,6 +88,7 @@ class Settings:
             "vision_range",
             "initial_organism_energy",
             "basal_metabolic_rate",
+            "basal_metabolism_multiplier",
             "movement_energy_cost",
         ):
             value = getattr(self, name)

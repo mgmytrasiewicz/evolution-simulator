@@ -38,7 +38,7 @@ def test_partial_time_and_zero_time_do_not_age():
 
 def test_age_stops_at_lifespan():
     sim = Simulation(Settings(initial_population=1, initial_food_count=0,
-                              max_lifespan=1, basal_metabolic_rate=0,
+                              max_lifespan=1, basal_metabolism_multiplier=0,
                               movement_speed=0))
     organism = sim.population.organisms[0]
     sim.advance(999)
