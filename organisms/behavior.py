@@ -46,12 +46,13 @@ def move_randomly(
         organism.heading = heading
         return
 
-    if organism.speed * delta_time > max_distance:
+    speed = organism.speed
+    if speed * delta_time > max_distance:
         dx = max_distance * math.cos(heading)
         dy = max_distance * math.sin(heading)
     else:
-        dx = organism.speed * math.cos(heading) * delta_time
-        dy = organism.speed * math.sin(heading) * delta_time
+        dx = speed * math.cos(heading) * delta_time
+        dy = speed * math.sin(heading) * delta_time
 
     x += dx
     y += dy
@@ -101,11 +102,11 @@ def move_towards_food(
     """Move directly towards food without passing its position."""
     _validate_distance_limit(max_distance)
 
-    if (
-        delta_time == 0
-        or organism.speed == 0
-        or max_distance == 0
-    ):
+    if delta_time == 0:
+        return
+
+    speed = organism.speed
+    if speed == 0 or max_distance == 0:
         return
 
     x, y = organism.position
@@ -120,7 +121,7 @@ def move_towards_food(
     organism.heading = math.atan2(dy, dx) % math.tau
 
     movement_distance = min(
-        organism.speed * delta_time,
+        speed * delta_time,
         distance,
         max_distance,
     )
