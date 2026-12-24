@@ -3,6 +3,9 @@
 Run from the Task 2.4 root:
     python -m scripts.benchmark_energy --baseline PATH_TO_TASK_2_3
 
+Historical Phase 2 tool: use the original Task 2.4 checkout.
+For genome-backed implementations, use scripts.benchmark_genetics instead.
+
 Only update() is timed, excluding imports, construction, and rendering.
 """
 
@@ -69,6 +72,14 @@ def main() -> None:
     parser.add_argument("--baseline", type=Path, required=True,
                         help="Separate checkout of the original 2.3 commit")
     args = parser.parse_args()
+    from simulation.settings import DEFAULT_SETTINGS
+
+    if hasattr(DEFAULT_SETTINGS, "basal_metabolism_multiplier"):
+        parser.error(
+            "Historical Phase 2 benchmark: run from the Task 2.4 checkout "
+            "with a Task 2.3 baseline. For genome-backed Task 3.2, "
+            "use python -m scripts.benchmark_genetics with a Task 3.1 baseline."
+        )
     baseline = args.baseline.resolve()
     current = Path(__file__).resolve().parents[1]
     if baseline == current or not (baseline / "simulation" / "simulation.py").is_file():

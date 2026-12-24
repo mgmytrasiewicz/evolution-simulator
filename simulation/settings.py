@@ -1,4 +1,3 @@
-
 """Central configuration for the EvoWorld simulation."""
 
 from dataclasses import dataclass
@@ -74,7 +73,6 @@ class Settings:
         """Validate physical radii, behavior, and energy parameters."""
 
         validate_lifespan(self.max_lifespan)
-        validate_gene("reproduction_threshold", self.reproduction_threshold)
 
         for name in ("organism_radius", "food_radius"):
             value = getattr(self, name)
@@ -82,12 +80,15 @@ class Settings:
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 raise ValueError(f"{name} must be a positive integer.")
 
+        validate_gene("speed", self.movement_speed)
+        validate_gene("vision_range", self.vision_range)
+        validate_gene("radius", self.organism_radius)
+        validate_gene("basal_metabolic_rate", self.basal_metabolic_rate)
+        validate_gene("reproduction_threshold", self.reproduction_threshold)
+
         for name in (
-            "movement_speed",
             "turn_rate",
-            "vision_range",
             "initial_organism_energy",
-            "basal_metabolic_rate",
             "basal_metabolism_multiplier",
             "movement_energy_cost",
         ):
@@ -110,6 +111,7 @@ class Settings:
                 raise ValueError(
                     f"{name} must be finite and nonnegative."
                 )
+
 
 def validate_lifespan(value: float) -> None:
     """Reject nonpositive or nonfinite lifespans in seconds."""
