@@ -8,6 +8,7 @@ import pytest
 
 from environment.food import Food
 from organisms.behavior import move_randomly, move_towards_food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.world import World
@@ -27,7 +28,7 @@ from simulation.world import World
     ],
 )
 def test_movement_expenditure(initial, cost, distance, spent, remaining):
-    organism = Organism(0, (0, 0), 6, energy=initial)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), energy=initial)
     before = vars(organism).copy()
     assert organism.apply_movement_expenditure(cost, distance) == pytest.approx(spent)
     assert organism.energy == pytest.approx(remaining)
@@ -42,7 +43,7 @@ def test_movement_expenditure(initial, cost, distance, spent, remaining):
      float("-inf"), "1", None, 10**400],
 )
 def test_invalid_input_preserves_state(name, value):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     arguments = {"cost": 0.02, "distance": 40}
     arguments[name] = value
     before = vars(organism).copy()
@@ -52,7 +53,7 @@ def test_invalid_input_preserves_state(name, value):
 
 
 def test_invalid_stored_energy():
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     organism.energy = -1
     with pytest.raises(ValueError, match="Energy"):
         organism.apply_movement_expenditure(0.02, 40)
@@ -72,7 +73,7 @@ def test_invalid_stored_energy():
 )
 def test_actual_directed_distance(start, target, speed, dt, expected_distance):
     world = World(100, 100, random.Random(42))
-    organism = Organism(0, start, 6, speed=speed)
+    organism = Organism(0, start, genome=Genome(radius=6, speed=speed))
     move_towards_food(organism, Food(0, target, 25), world, dt)
     distance = math.dist(start, organism.position)
     assert distance == pytest.approx(expected_distance)
@@ -88,7 +89,7 @@ def test_actual_directed_distance(start, target, speed, dt, expected_distance):
 def test_actual_random_distance(start, expected_distance):
     rng = random.Random(42)
     world = World(100, 100, rng)
-    organism = Organism(0, start, 6)
+    organism = Organism(0, start, genome=Genome(radius=6))
     move_randomly(organism, world, rng, 0, 1)
     distance = math.dist(start, organism.position)
     assert distance == pytest.approx(expected_distance)
@@ -99,7 +100,7 @@ def test_actual_random_distance(start, expected_distance):
 
 @pytest.mark.parametrize("frequency", [15, 30, 60, 120])
 def test_equal_distance_equal_cost(frequency):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     spent = sum(
         organism.apply_movement_expenditure(0.02, 40 / frequency)
         for _ in range(frequency)

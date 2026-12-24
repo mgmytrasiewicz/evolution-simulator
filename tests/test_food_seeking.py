@@ -13,7 +13,7 @@ from simulation.simulation import Simulation
 
 def make_simulation():
     settings = replace(
-        DEFAULT_SETTINGS, basal_metabolic_rate=0, movement_energy_cost=0, initial_population=1, initial_food_count=0,
+        DEFAULT_SETTINGS, basal_metabolism_multiplier=0, movement_energy_cost=0, initial_population=1, initial_food_count=0,
         updates_per_second=4, movement_speed=40.0, vision_range=100.0,
         random_seed=42,
     )

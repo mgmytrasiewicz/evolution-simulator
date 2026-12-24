@@ -5,6 +5,7 @@ import random
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -28,7 +29,7 @@ def make_environment(seed=42):
 def test_allocation(positions, winner):
     env = make_environment()
     env.food.append(Food(0, (0, 0), 25))
-    organisms = [Organism(i, p, 6) for i, p in enumerate(positions)]
+    organisms = [Organism(i, p, genome=Genome(radius=6)) for i, p in enumerate(positions)]
     state = env.world.rng.getstate()
     assert env.resolve_food_consumption(organisms) == int(winner is not None)
     assert len(env.food) == int(winner is None)
@@ -41,7 +42,7 @@ def test_allocation(positions, winner):
 def test_ties_and_collection_order(seed):
     def run(reverse):
         env = make_environment(seed)
-        organisms = [Organism(0, (0, 0), 6), Organism(1, (0, 0), 6)]
+        organisms = [Organism(0, (0, 0), genome=Genome(radius=6)), Organism(1, (0, 0), genome=Genome(radius=6))]
         foods = [Food(0, (0, 0), 25), Food(1, (0, 0), 10)]
         expected_rng = random.Random()
         expected_rng.setstate(env.world.rng.getstate())
@@ -62,8 +63,8 @@ def test_ties_and_collection_order(seed):
 def test_tolerance(difference, tied):
     env = make_environment()
     env.food.append(Food(0, (0, 0), 25))
-    organisms = [Organism(0, (5, 0), 6),
-                 Organism(1, (5 + difference, 0), 6)]
+    organisms = [Organism(0, (5, 0), genome=Genome(radius=6)),
+                 Organism(1, (5 + difference, 0), genome=Genome(radius=6))]
     state = env.world.rng.getstate()
     expected_rng = random.Random()
     expected_rng.setstate(state)
@@ -75,7 +76,7 @@ def test_tolerance(difference, tied):
 
 def test_multiple_food_and_conservation():
     env = make_environment()
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     env.food.extend([Food(0, (0, 0), 25), Food(1, (9, 0), 10),
                      Food(2, (20, 0), 5)])
     assert env.resolve_food_consumption([organism]) == 2
@@ -87,14 +88,14 @@ def test_multiple_food_and_conservation():
 
 def test_empty_food():
     env = make_environment()
-    assert env.resolve_food_consumption([Organism(0, (0, 0), 6)]) == 0
+    assert env.resolve_food_consumption([Organism(0, (0, 0), genome=Genome(radius=6))]) == 0
 
 
 def test_contact_before_distance():
     env = make_environment()
     env.food.append(Food(0, (0, 0), 25))
-    small = Organism(0, (5, 0), 1)
-    large = Organism(1, (8, 0), 6)
+    small = Organism(0, (5, 0), genome=Genome(radius=1))
+    large = Organism(1, (8, 0), genome=Genome(radius=6))
     assert env.resolve_food_consumption([small, large]) == 1
     assert (small.energy, large.energy) == (100, 125)
 
@@ -103,7 +104,7 @@ def test_failed_transfer_preserves_resource():
     env = make_environment()
     food = Food(0, (0, 0), 1e308)
     env.food.append(food)
-    organism = Organism(0, (0, 0), 6, energy=1e308)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), energy=1e308)
     with pytest.raises(ValueError):
         env.resolve_food_consumption([organism])
     assert env.food[0] is food

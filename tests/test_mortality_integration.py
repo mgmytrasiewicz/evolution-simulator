@@ -11,7 +11,7 @@ from simulation.simulation import Simulation
 
 def scene(**kwargs):
     settings = dict(initial_population=1, initial_food_count=0,
-                    movement_speed=0, basal_metabolic_rate=0,
+                    movement_speed=0, basal_metabolism_multiplier=0,
                     updates_per_second=1)
     settings.update(kwargs)
     return Simulation(Settings(**settings))
@@ -35,7 +35,7 @@ def test_checkpoint(energy, lifespan, cause):
 
 
 def test_food_rescue():
-    sim = scene(initial_organism_energy=0, basal_metabolic_rate=.5)
+    sim = scene(initial_organism_energy=0, basal_metabolism_multiplier=1.0)
     o = sim.population.organisms[0]
     sim.environment.food.append(Food(0, o.position, 25))
     sim.update()
@@ -46,7 +46,7 @@ def test_food_rescue():
 
 
 def test_mixed_deaths_and_reset():
-    sim = scene(initial_population=3, basal_metabolic_rate=.5)
+    sim = scene(initial_population=3, basal_metabolism_multiplier=1.0)
     a, b, c = sim.population.organisms
     a.energy = .5
     b.max_lifespan = 1

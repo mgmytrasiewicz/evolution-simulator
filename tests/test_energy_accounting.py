@@ -5,6 +5,7 @@ import math
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -33,7 +34,7 @@ def test_inventory(population, food):
 @pytest.mark.parametrize('basal,cost', [(.5, .02), (0, 0), (.5, 0), (0, .02)])
 def test_balance_and_reproducibility(seed, basal, cost):
     settings = replace(DEFAULT_SETTINGS, initial_population=8, initial_food_count=20,
-                       random_seed=seed, basal_metabolic_rate=basal,
+                       random_seed=seed, basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate,
                        movement_energy_cost=cost)
     a, b = Simulation(settings), Simulation(settings)
     initial = a.total_stored_energy
@@ -59,7 +60,7 @@ def test_balance_and_reproducibility(seed, basal, cost):
 def test_controlled_timestep(rate, speed):
     sim = make_sim(initial_population=0, initial_food_count=0,
                    updates_per_second=rate, turn_rate=0)
-    o = Organism(0, (100, 100), 6, speed=speed)
+    o = Organism(0, (100, 100), genome=Genome(radius=6, speed=speed))
     sim.population.organisms.append(o)
     for _ in range(rate * 5):
         sim.update()
@@ -85,7 +86,7 @@ def test_advance_chunking():
 
 @pytest.mark.parametrize('energy,amount', [(1e20, 1.), (100., .1), (1., .3), (1e308, 1e308)])
 def test_actual_spending(energy, amount):
-    o = Organism(0, (0, 0), 6, energy=energy)
+    o = Organism(0, (0, 0), genome=Genome(radius=6), energy=energy)
     spent = o.spend_energy(amount)
     assert spent == energy - o.energy
     assert 0 <= spent <= amount
@@ -93,7 +94,7 @@ def test_actual_spending(energy, amount):
 
 def test_unrepresentable_food_transfer_preserves_food():
     sim = make_sim(initial_population=0, initial_food_count=0)
-    o = Organism(0, (100, 100), 6, energy=1e20)
+    o = Organism(0, (100, 100), genome=Genome(radius=6), energy=1e20)
     f = Food(0, o.position, 1.)
     sim.environment.food.append(f)
     with pytest.raises(ValueError, match='represented'):
@@ -114,9 +115,9 @@ def test_inventory_overflow_before_update():
 
 def test_rounding_overshoot_rolls_back(monkeypatch):
     sim = make_sim(initial_population=0, initial_food_count=0,
-                   updates_per_second=1, basal_metabolic_rate=0,
+                   updates_per_second=1, basal_metabolism_multiplier=0,
                    movement_energy_cost=1e12)
-    o = Organism(0, (0., 0.), 6, energy=1.)
+    o = Organism(0, (0., 0.), genome=Genome(radius=6), energy=1.)
     sim.population.organisms.append(o)
     def overshoot(organism, *args, **kwargs):
         organism.position = (2e-12, 0.)
@@ -130,7 +131,7 @@ def test_rounding_overshoot_rolls_back(monkeypatch):
 
 
 def test_underflow_is_not_reported_as_spending():
-    o = Organism(0, (0, 0), 6)
+    o = Organism(0, (0, 0), genome=Genome(radius=6))
     assert o.apply_basal_metabolism(1e-300, 1e-300) == 0
     assert o.energy == 100
 
@@ -148,7 +149,7 @@ def test_empty_update_keeps_cumulative_counters():
 def test_unrepresentable_movement_debit_rolls_back():
     sim = make_sim(initial_population=0, initial_food_count=0,
                    updates_per_second=1, turn_rate=0)
-    o = Organism(0, (100, 100), 6, energy=1e20)
+    o = Organism(0, (100, 100), genome=Genome(radius=6), energy=1e20)
     sim.population.organisms.append(o)
     sim.update()
     assert o.position == (100, 100)

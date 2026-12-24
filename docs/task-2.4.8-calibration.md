@@ -1,5 +1,7 @@
 # EvoWorld — Task 2.4.8: Extended testing and calibration
 
+> Historical Phase 2 report: the benchmark command below requires its original Phase 2 checkout. On the genome-backed checkout use `scripts.benchmark_genetics` with the Task 3.1 reference; see [Task 3.2](task-3.2-genotype-phenotype.md).
+
 ## Status and scope
 
 Accepted on `feature/energy-expenditure` at reported commit `6c23a15`.

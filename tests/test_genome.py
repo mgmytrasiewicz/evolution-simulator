@@ -66,10 +66,9 @@ def test_modified_copy():
         replace(parent, speed=121)
 
 
-def test_legacy_settings_are_validated_at_genome_conversion():
-    settings = Settings(movement_speed=121)
+def test_invalid_speed_rejected_at_settings_construction():
     with pytest.raises(ValueError, match="speed"):
-        Genome.from_settings(settings)
+        Settings(movement_speed=121)
 
 
 @pytest.mark.parametrize("value", [49, 501, True, float("nan")])

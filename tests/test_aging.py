@@ -2,13 +2,14 @@
 
 import pytest
 
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import Settings
 from simulation.simulation import Simulation
 
 
 def test_initial_age_and_lifespan():
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     assert organism.age_steps == 0
     assert organism.age == 0.0
     assert organism.max_lifespan == 300.0
@@ -37,7 +38,7 @@ def test_partial_time_and_zero_time_do_not_age():
 
 def test_age_stops_at_lifespan():
     sim = Simulation(Settings(initial_population=1, initial_food_count=0,
-                              max_lifespan=1, basal_metabolic_rate=0,
+                              max_lifespan=1, basal_metabolism_multiplier=0,
                               movement_speed=0))
     organism = sim.population.organisms[0]
     sim.advance(999)
@@ -51,7 +52,7 @@ def test_age_stops_at_lifespan():
 
 
 def test_default_lifespan_boundary():
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     for _ in range(8999):
         organism.advance_age()
     assert organism.age < 300

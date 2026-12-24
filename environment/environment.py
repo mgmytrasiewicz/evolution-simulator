@@ -68,6 +68,11 @@ class Environment:
             organisms,
             key=lambda organism: organism.organism_id,
         )
+        # Cache inherited radii and fixed positions for this operation only.
+        organism_data = [
+            (organism, organism.radius, organism.position, organism.position[0])
+            for organism in ordered
+        ]
         consumed = 0
 
         for food in sorted(
@@ -75,24 +80,28 @@ class Environment:
             key=lambda item: item.food_id,
         ):
             candidates = []
-            food_x = food.position[0]
+            food_position = food.position
+            food_x = food_position[0]
+            food_radius = food.radius
 
-            for organism in ordered:
+            for (
+                organism, organism_radius, organism_position, organism_x
+            ) in organism_data:
                 # Reject impossible contact using the same squared-distance
                 # arithmetic as circles_touch; keep exact contact authoritative.
-                dx = organism.position[0] - food_x
-                radius = organism.radius + food.radius
+                dx = organism_x - food_x
+                radius = organism_radius + food_radius
                 if dx * dx > radius * radius:
                     continue
                 if circles_touch(
-                    organism.position,
-                    organism.radius,
-                    food.position,
-                    food.radius,
+                    organism_position,
+                    organism_radius,
+                    food_position,
+                    food_radius,
                 ):
                     distance = math.dist(
-                        organism.position,
-                        food.position,
+                        organism_position,
+                        food_position,
                     )
                     candidates.append((distance, organism))
 

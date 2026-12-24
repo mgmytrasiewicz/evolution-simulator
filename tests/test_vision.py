@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -11,7 +12,7 @@ from simulation.simulation import Simulation
 
 def test_default_vision_range():
     assert DEFAULT_SETTINGS.vision_range == 100.0
-    assert Organism(0, (0, 0), 6).vision_range == 100.0
+    assert Organism(0, (0, 0), genome=Genome(radius=6)).vision_range == 100.0
 
 
 @pytest.mark.parametrize(

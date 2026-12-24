@@ -8,7 +8,6 @@ def test_organism_creation():
     organism = Organism(
         organism_id=1,
         position=(100.0, 200.0),
-        radius=6.0,
     )
 
     assert organism.organism_id == 1
@@ -20,7 +19,6 @@ def test_organism_position_can_change():
     organism = Organism(
         organism_id=1,
         position=(100.0, 200.0),
-        radius=6.0,
     )
 
     organism.position = (150.0, 250.0)
@@ -29,8 +27,8 @@ def test_organism_position_can_change():
 
 
 def test_organisms_have_independent_state():
-    first = Organism(1, (100.0, 200.0), 6.0)
-    second = Organism(2, (300.0, 400.0), 6.0)
+    first = Organism(1, (100.0, 200.0))
+    second = Organism(2, (300.0, 400.0))
 
     first.position = (150.0, 250.0)
 

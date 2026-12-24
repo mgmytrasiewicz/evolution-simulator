@@ -35,7 +35,7 @@ def controlled_depletion(speed: float, rate: int, basal: float,
         DEFAULT_SETTINGS, initial_population=1, initial_food_count=0,
         movement_speed=speed,
         world_width=20000, world_height=20000, turn_rate=0,
-        updates_per_second=rate, basal_metabolic_rate=basal,
+        updates_per_second=rate, basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate,
         movement_energy_cost=cost,
     )
     sim = Simulation(settings)
@@ -87,7 +87,7 @@ def matched_scene(seed: int, food_count: int, basal: float,
     # organisms. Subset it before t=0; do not introduce resources during a run.
     settings = replace(
         DEFAULT_SETTINGS, random_seed=seed, initial_food_count=max(DENSITIES),
-        basal_metabolic_rate=basal, movement_energy_cost=cost,
+        basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate, movement_energy_cost=cost,
     )
     sim = Simulation(settings)
     sim.environment.food[:] = sim.environment.food[:food_count]

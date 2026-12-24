@@ -76,3 +76,32 @@ def test_negative_population():
 def test_invalid_radius(radius):
     with pytest.raises(ValueError):
         make_population(organism_radius=radius)
+
+
+def test_population_genomes_match_settings():
+    from organisms.genome import Genome
+
+    settings = replace(DEFAULT_SETTINGS, initial_population=3,
+                       movement_speed=65, vision_range=125,
+                       organism_radius=9, basal_metabolic_rate=0.8,
+                       reproduction_threshold=200)
+    population = make_population(initial_population=3, movement_speed=65,
+                                 vision_range=125, organism_radius=9,
+                                 basal_metabolic_rate=0.8,
+                                 reproduction_threshold=200)
+    assert all(o.genome == Genome.from_settings(settings)
+               for o in population.organisms)
+    assert len({id(o.genome) for o in population.organisms}) == 3
+
+
+def test_population_preserves_legacy_random_sequence():
+    import math
+
+    settings = replace(DEFAULT_SETTINGS, initial_population=5)
+    reference = World(settings.world_width, settings.world_height,
+                      random.Random(settings.random_seed))
+    expected = [(reference.random_position(), reference.rng.uniform(0, math.tau))
+                for _ in range(settings.initial_population)]
+    population = make_population(initial_population=5)
+    assert [(o.position, o.heading) for o in population.organisms] == expected
+    assert population.world.rng.getstate() == reference.rng.getstate()

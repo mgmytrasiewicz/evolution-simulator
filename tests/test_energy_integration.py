@@ -5,6 +5,7 @@ import math
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -15,7 +16,7 @@ def scene(energy=100, speed=40, **kwargs):
                        initial_food_count=0, updates_per_second=1,
                        turn_rate=0, **kwargs)
     sim = Simulation(settings)
-    organism = Organism(0, (100, 100), 6, speed=speed, energy=energy)
+    organism = Organism(0, (100, 100), genome=Genome(radius=6, speed=speed), energy=energy)
     sim.population.organisms.append(organism)
     return sim, organism
 
@@ -76,7 +77,7 @@ def test_food_target_actual_distance():
     (0, 0, 40, 0), (.5, 0, 40, 0), (0, .02, 0, 0),
 ])
 def test_disabled_costs(basal, cost, expected_distance, expected_energy):
-    sim, o = scene(0, basal_metabolic_rate=basal, movement_energy_cost=cost)
+    sim, o = scene(0, basal_metabolism_multiplier=basal / DEFAULT_SETTINGS.basal_metabolic_rate, movement_energy_cost=cost)
     sim.update()
     assert math.dist((100, 100), o.position) == pytest.approx(expected_distance)
     assert o.energy == expected_energy
@@ -92,10 +93,9 @@ def test_empty_population_resets_counters():
 
 @pytest.mark.parametrize('reverse', [False, True])
 def test_competition_before_settlement(reverse):
-    sim, a = scene()
+    sim, a = scene(speed=10)
     a.position = (85, 100)
-    a.speed = 10
-    b = Organism(1, (110, 100), 6, speed=10)
+    b = Organism(1, (110, 100), genome=Genome(radius=6, speed=10))
     sim.population.organisms.append(b)
     if reverse:
         sim.population.organisms.reverse()

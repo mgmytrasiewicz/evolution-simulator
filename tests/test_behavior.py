@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from organisms.behavior import move_randomly
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -18,7 +19,7 @@ from simulation.world import World
 def move(position, heading, turn_rate=0.0, dt=0.1):
     rng = random.Random(42)
     world = World(100, 100, rng)
-    organism = Organism(0, position, 6, 40.0, heading)
+    organism = Organism(0, position, genome=Genome(radius=6, speed=40.0), heading=heading)
     move_randomly(organism, world, rng, turn_rate, dt)
     assert world.is_position_inside(organism.position)
     return organism

@@ -24,7 +24,7 @@ def checked_step(sim, initial):
 
 
 def run():
-    sim = scene(max_lifespan=3, basal_metabolic_rate=0)
+    sim = scene(max_lifespan=3, basal_metabolism_multiplier=0)
     for _ in range(2):
         checked_step(sim, 100)
         assert len(sim.population.organisms) == 1
@@ -78,7 +78,7 @@ def run():
     for rate in (15,30,60):
         for speed in (0,40):
             controlled_depletion(speed, rate, .5, .02)
-        sim = scene(updates_per_second=rate, max_lifespan=.11, basal_metabolic_rate=0)
+        sim = scene(updates_per_second=rate, max_lifespan=.11, basal_metabolism_multiplier=0)
         while sim.population.organisms:
             checked_step(sim,100)
         assert sim.step_count == math.ceil(.11*rate)

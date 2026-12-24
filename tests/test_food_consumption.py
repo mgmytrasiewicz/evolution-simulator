@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from environment.food import Food
+from organisms.genome import Genome
 from organisms.organism import Organism
 from simulation.settings import DEFAULT_SETTINGS
 from simulation.simulation import Simulation
@@ -18,7 +19,7 @@ def environment():
 
 @pytest.mark.parametrize("position", [(0, 0), (8, 0), (9, 0)])
 def test_contact_consumes_food(environment, position):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     food = Food(0, position, 25)
     environment.food.append(food)
     assert environment.consume_food(organism, food) is True
@@ -27,7 +28,7 @@ def test_contact_consumes_food(environment, position):
 
 
 def test_separated_visible_food(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     food = Food(0, (10, 0), 25)
     environment.food.append(food)
     assert environment.consume_food(organism, food) is False
@@ -36,20 +37,20 @@ def test_separated_visible_food(environment):
 
 
 def test_custom_radius(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     food = Food(0, (13, 0), 25, radius=7)
     environment.food.append(food)
     assert environment.consume_food(organism, food) is True
 
 
 def test_unavailable_food(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     assert environment.consume_food(organism, Food(0, (0, 0), 25)) is False
     assert organism.energy == 100
 
 
 def test_equal_but_foreign_food(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     food = Food(0, (0, 0), 25)
     foreign = replace(food)
     environment.food.append(food)
@@ -60,7 +61,7 @@ def test_equal_but_foreign_food(environment):
 
 
 def test_exact_item_removed(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     first = Food(0, (0, 0), 25)
     second = replace(first)
     environment.food.extend([first, second])
@@ -70,8 +71,8 @@ def test_exact_item_removed(environment):
 
 
 def test_no_duplicate_consumption(environment):
-    first = Organism(0, (0, 0), 6)
-    second = Organism(1, (0, 0), 6)
+    first = Organism(0, (0, 0), genome=Genome(radius=6))
+    second = Organism(1, (0, 0), genome=Genome(radius=6))
     food = Food(0, (0, 0), 25)
     environment.food.append(food)
     assert environment.consume_food(first, food) is True
@@ -81,7 +82,7 @@ def test_no_duplicate_consumption(environment):
 
 
 def test_multiple_items_and_conservation(environment):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     foods = [Food(0, (0, 0), 2.3), Food(1, (9, 0), 4.7),
              Food(2, (20, 0), 25)]
     environment.food.extend(foods)
@@ -95,7 +96,7 @@ def test_multiple_items_and_conservation(environment):
 
 @pytest.mark.parametrize("energy", [-1, float("nan"), float("inf")])
 def test_invalid_food_energy_preserves_state(environment, energy):
-    organism = Organism(0, (0, 0), 6)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6))
     food = Food(0, (0, 0), energy)
     environment.food.append(food)
     with pytest.raises(ValueError):
@@ -105,7 +106,7 @@ def test_invalid_food_energy_preserves_state(environment, energy):
 
 
 def test_overflow_preserves_state(environment):
-    organism = Organism(0, (0, 0), 6, energy=1e308)
+    organism = Organism(0, (0, 0), genome=Genome(radius=6), energy=1e308)
     food = Food(0, (0, 0), 1e308)
     environment.food.append(food)
     with pytest.raises(ValueError):

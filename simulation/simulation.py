@@ -73,7 +73,7 @@ class Simulation:
         dt = self.timestep
         # Settings are immutable and validated at construction. The inventory
         # validates reserves before the loop; food transfers validate any gains.
-        basal_requested = float(self.settings.basal_metabolic_rate) * dt
+        multiplier = float(self.settings.basal_metabolism_multiplier)
         cost = float(self.settings.movement_energy_cost)
         before = self.total_stored_energy
         # Reject unrepresentable accounting totals before mutating state.
@@ -83,8 +83,16 @@ class Simulation:
                        self.cumulative_mortality_energy_outflow))
         except OverflowError as exc:
             raise ValueError("Energy accounting exceeds numeric limits.") from exc
+        basal_requests = [
+            (float(o.basal_metabolic_rate) * dt) * multiplier
+            for o in self.population.organisms
+        ]
+        if any(not math.isfinite(amount) for amount in basal_requests):
+            raise ValueError("Basal expenditure exceeds numeric limits.")
         movements = []
-        for organism in self.population.organisms:
+        for organism, basal_requested in zip(
+            self.population.organisms, basal_requests
+        ):
             target = find_nearest_food(organism, self.environment.food)
             start = organism.position
             start_heading = organism.heading
@@ -118,19 +126,19 @@ class Simulation:
                     organism.position = start
                     organism.heading = start_heading
                     requested = 0.0
-            movements.append((organism, requested))
+            movements.append((organism, basal_requested, requested))
 
         self.environment.resolve_food_consumption(self.population.organisms)
         basal_spent = []
         movement_spent = []
-        for organism, requested in movements:
+        for organism, basal_requested, requested in movements:
             basal_spent.append(organism._spend_validated_energy(basal_requested))
             movement_spent.append(organism._spend_validated_energy(requested))
         self.last_basal_expenditure = math.fsum(basal_spent)
         self.last_movement_expenditure = math.fsum(movement_spent)
         self.cumulative_basal_expenditure += self.last_basal_expenditure
         self.cumulative_movement_expenditure += self.last_movement_expenditure
-        for organism, _ in movements:
+        for organism, _, _ in movements:
             organism.advance_age()
         completed_step = self.step_count + 1
         self.last_death_records = self.population.remove_dead(

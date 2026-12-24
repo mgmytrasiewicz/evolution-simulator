@@ -3,6 +3,7 @@
 
 import math
 
+from organisms.genome import Genome
 from organisms.mortality import DeathRecord, classify_death
 from organisms.organism import Organism
 from simulation.settings import Settings
@@ -39,9 +40,7 @@ class Population:
                 Organism(
                     organism_id,
                     world.random_position(),
-                    radius,
-                    speed=settings.movement_speed,
-                    vision_range=settings.vision_range,
+                    genome=Genome.from_settings(settings),
                     heading=world.rng.uniform(
                         0.0,
                         math.tau,

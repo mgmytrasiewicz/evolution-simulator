@@ -4,6 +4,7 @@
 from dataclasses import dataclass, field
 import math
 
+from organisms.genome import Genome
 from simulation.settings import DEFAULT_SETTINGS, validate_lifespan
 
 
@@ -13,15 +14,38 @@ class Organism:
 
     organism_id: int
     position: tuple[float, float]
-    radius: float
-    speed: float = 40.0
+    genome: Genome = field(default_factory=Genome)
     heading: float = 0.0
-    vision_range: float = 100.0
     energy: float = 100.0
 
     max_lifespan: float = DEFAULT_SETTINGS.max_lifespan
     updates_per_second: int = DEFAULT_SETTINGS.updates_per_second
     age_steps: int = field(default=0, init=False)
+
+    @property
+    def speed(self) -> float:
+        """Return the inherited speed."""
+        return self.genome.speed
+
+    @property
+    def vision_range(self) -> float:
+        """Return the inherited vision range."""
+        return self.genome.vision_range
+
+    @property
+    def radius(self) -> float:
+        """Return the inherited radius."""
+        return self.genome.radius
+
+    @property
+    def basal_metabolic_rate(self) -> float:
+        """Return the inherited basal metabolic rate."""
+        return self.genome.basal_metabolic_rate
+
+    @property
+    def reproduction_threshold(self) -> float:
+        """Return the inherited reproduction threshold."""
+        return self.genome.reproduction_threshold
 
     @property
     def age(self) -> float:
@@ -33,7 +57,9 @@ class Organism:
         self.age_steps += 1
 
     def __post_init__(self) -> None:
-        """Validate the initial energy reserve and aging parameters."""
+        """Validate the genome, initial energy reserve and aging parameters."""
+        if not isinstance(self.genome, Genome):
+            raise TypeError("genome must be a Genome instance.")
         self._validate_energy(self.energy)
         validate_lifespan(self.max_lifespan)
         if type(self.updates_per_second) is not int or self.updates_per_second <= 0:
@@ -148,3 +174,27 @@ class Organism:
         reserved = min(self.energy, float(basal_rate) * float(dt))
         budget = self.energy - reserved
         return float(budget) / float(movement_cost)
+
+
+class _GenomeProtection:
+    """Protect the dataclass genome field without intercepting other writes."""
+
+    def __get__(self, instance: Organism | None, owner=None):
+        if instance is None:
+            return self
+        try:
+            return instance.__dict__["genome"]
+        except KeyError:
+            raise AttributeError("genome") from None
+
+    def __set__(self, instance: Organism, value: Genome) -> None:
+        if "genome" in instance.__dict__:
+            raise AttributeError("An organism's genome cannot be replaced.")
+        instance.__dict__["genome"] = value
+
+    def __delete__(self, instance: Organism) -> None:
+        raise AttributeError("An organism's genome cannot be deleted.")
+
+
+# Install after dataclass generates its constructor and default factory.
+Organism.genome = _GenomeProtection()

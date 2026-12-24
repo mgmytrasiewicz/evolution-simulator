@@ -9,7 +9,7 @@ from simulation.simulation import Simulation
 
 def make_sim(count=6):
     return Simulation(Settings(initial_population=count, initial_food_count=0,
-                               basal_metabolic_rate=0, movement_speed=0))
+                               basal_metabolism_multiplier=0, movement_speed=0))
 
 
 def test_mixed_population_stable_removal(monkeypatch):
