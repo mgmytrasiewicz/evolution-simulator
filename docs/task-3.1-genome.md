@@ -1,5 +1,7 @@
 # Task 3.1 — Genome representation
 
+> Historical Task 3.1 report: merged at `3b31132` (643 tests). Task 3.2 supersedes the legacy Settings validation and integrates genomes into organisms; see [Task 3.2](task-3.2-genotype-phenotype.md).
+
 Approved design: five numerical genes, immutable dataclass, inclusive bounds,
 asexual reproduction in a later task. No simulation integration in this task.
 

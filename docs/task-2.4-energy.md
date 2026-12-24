@@ -1,5 +1,7 @@
 # Task 2.4 — Energy expenditure and metabolism
 
+> Historical Phase 2 report: mortality and individual genome-backed metabolism now supersede the original model. For current cost disabling and energy accounting see [Task 3.2](task-3.2-genotype-phenotype.md).
+
 ## Release status
 
 Implementation accepted at reported feature HEAD `6c23a15`; main baseline
